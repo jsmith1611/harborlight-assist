@@ -52,8 +52,8 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] Review: no real people or companies, every file marked synthetic (checked 2026-12-14: markers in every file, only `harborlight.example` addresses and a 555 number, web search found no real "Harborlight Analytics")
 
 ## Phase 2 — RAG pipeline (1–1.5 days) · R-2.4–2.8, R-3.1–3.4
-- [ ] Parsers: `md`, `html` (BeautifulSoup), `pdf` (pypdf) → `Document{doc_id, title, sections[]}`
-- [ ] Heading-aware chunker with a token window and overlap. Deterministic chunk IDs
+- [x] Parsers: `md`, `html` (BeautifulSoup), `pdf` (pypdf) → `Document{doc_id, title, sections[]}`
+- [x] Heading-aware chunker with a token window and overlap. Deterministic chunk IDs
 - [ ] fastembed embedder + Chroma persistent index. `python -m rag.ingest --rebuild` prints doc and chunk counts
 - [ ] Retriever: top-k, category filter, score threshold, optional query rewrite
 - [ ] Unit tests: parsers, chunker determinism, retrieval sanity (a "PTO carryover" query returns POL-PTO-001 in the top 3)
@@ -91,7 +91,7 @@ Sat 9 – Sun 10 Jan as buffer.
 - [ ] Write the 26-item `eval_set.jsonl` with gold answers, gold doc_ids, expected tools and expected behavior
 - [ ] `run_eval.py`: runs against local or deployed `/chat`, collects traces, computes metrics, LLM-as-judge for groundedness (fixed prompt, temp 0, seed)
 - [ ] Hand spot-check of about 5 items. Record where the judge and the human disagree
-- [ ] Ablations: k = 3/5/8, chunk size 200/350/600, tools on vs off (RAG-only)
+- [ ] Ablations: k = 3/5/8, chunk size 200/350/500 (600 exceeds the 512-token model limit), tools on vs off (RAG-only)
 - [ ] `scripts/latency_bench.py`: 15 queries, warm p50/p95, plus cold runs after the service has been idle >15 min
 - [ ] Results table → `evaluation/results/summary.md`. Fix the worst failures and run again (record before and after)
 
