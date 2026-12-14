@@ -6,6 +6,9 @@ and each phase is merged into `main` through a PR.
 
 Estimated effort: ~25–35 focused hours with AI coding assistance.
 
+**Due: Sunday 10 January 2027.** Work started Monday 14 December 2026. The target dates below leave
+Sat 9 – Sun 10 Jan as buffer.
+
 ---
 
 ## Target repo layout
@@ -114,15 +117,15 @@ Script (~9 min):
 ---
 
 ## Milestones
-| # | Milestone | Done when |
-|---|---|---|
-| M1 | Data ready | Corpus and mock data committed, fact sheet consistent |
-| M2 | RAG works locally | `ingest` + retrieval tests pass |
-| M3 | MCP works | Inspector shows 8 tools, MCP tests pass |
-| M4 | Agent end-to-end locally | Demo A and B succeed in the UI |
-| M5 | Deployed | Render URL live, CI gated deploy green |
-| M6 | Evaluated | Results and ablations in docs |
-| M7 | Submitted | Docs complete, grader added, video uploaded |
+| # | Milestone | Target | Done when |
+|---|---|---|---|
+| M1 | Data ready | Fri 18 Dec | Corpus and mock data committed, fact sheet consistent |
+| M2 | RAG works locally | Mon 21 Dec | `ingest` + retrieval tests pass |
+| M3 | MCP works | Wed 23 Dec | Inspector shows 8 tools, MCP tests pass |
+| M4 | Agent end-to-end locally | Wed 30 Dec | Demo A and B succeed in the UI |
+| M5 | Deployed | Sat 2 Jan | Render URL live, CI gated deploy green |
+| M6 | Evaluated | Tue 5 Jan | Results and ablations in docs |
+| M7 | Submitted | Fri 8 Jan (docs Thu 7, video Fri 8) | Docs complete, grader added, video uploaded |
 
 ## Risks & mitigations
 | Risk | Mitigation |

@@ -34,10 +34,10 @@ The app, tests and eval use a fixed "today" so date-relative questions have one 
 
 | Convention | Rule |
 |---|---|
-| `REFERENCE_DATE` | **Wednesday 2027-02-03** (env var, default for local, tests, eval and demo) |
-| "next <weekday>" | That weekday in the **following** calendar week (Mon–Sun). From Wed 3 Feb: "next Wednesday" = Wed 10 Feb |
-| "next month" | The following calendar month. Start date, if not given, = its first business day (Mon 1 Mar 2027) |
-| Notice period | Count of business days **after** the request date and **before** the first day of the absence/trip. Request on Wed 3 Feb, start Wed 10 Feb → 4 business days |
+| `REFERENCE_DATE` | **Wednesday 2027-01-06** (env var, default for local, tests, eval and demo). Project due Sun 2027-01-10 |
+| "next <weekday>" | That weekday in the **following** calendar week (Mon–Sun). From Wed 6 Jan: "next Wednesday" = Wed 13 Jan |
+| "next month" | The following calendar month. Start date, if not given, = its first business day (Mon 1 Feb 2027) |
+| Notice period | Count of business days **after** the request date and **before** the first day of the absence/trip. Request on Wed 6 Jan, start Wed 13 Jan → 4 business days |
 | Durations | Calendar days, inclusive of first and last day. "Six weeks" = 42 days |
 
 ---
@@ -69,7 +69,7 @@ Formats: 8 Markdown, 2 HTML (HOL, BEN), 2 PDF (TRV, LOA), meeting R-2.2.
 
 ### Accrual (full-time)
 
-| Tenure on accrual date | Days / year | Days / month (accrued on the last day of each month) |
+| Tenure on accrual date | Days / year | Days / month (credited in advance on the 1st of each month) |
 |---|---|---|
 | Under 2 years | 15 | 1.25 |
 | 2 to under 5 years | 20 | 1.67 |
@@ -78,10 +78,10 @@ Formats: 8 Markdown, 2 HTML (HOL, BEN), 2 PDF (TRV, LOA), meeting R-2.2.
 - **Part-time** (20–29 h/week): prorated by FTE (e.g. 0.6 FTE at the 15-day tier = 9 days/year).
 - **Interns**: 0.5 day/month, no carryover, no payout.
 - **Contractors**: no PTO, no sick time, no company holidays (paid by contract).
-- Accrual starts on day one. First month: the full monthly amount is credited if the start date is
-  on or before the 15th, otherwise nothing that month. PTO **can be used from day 31** of employment.
+- Accrual starts on day one. Each month's amount is credited on the 1st. First month: the full amount
+  is credited on the start date if it is on or before the 15th, otherwise accrual starts the next month. PTO **can be used from day 31** of employment.
 - **Balance cap**: 1.5 × annual entitlement. Accrual pauses at the cap.
-- **Carryover**: up to **5 days** into the next year. Carried-over days **expire 31 March**.
+- **Carryover**: up to **5 days** into the next year. Carried-over days **expire 31 March** and are used first.
 - **No negative balances.** If PTO runs out, time off is unpaid personal leave (POL-LOA-009 §Personal leave).
 - Unused accrued PTO is **paid out** when employment ends (POL-PAY-011 §Final pay).
 
@@ -324,31 +324,32 @@ Each rule in code links to one doc section. Rule IDs are stable. Tests and eval 
 
 ## 16. Personas (key employees)
 
-Data as of `REFERENCE_DATE` (2027-02-03). Other employees (to ~20) are filler with no edge case.
+Data as of `REFERENCE_DATE` (2027-01-06). PTO available = carryover from 2026 (shown as c/o) + January
+credit. Other employees (to ~20) are filler with no edge case.
 
 | ID | Name | Title / dept | Location | Type | Start | Status | Manager | PTO available | Why they exist |
 |---|---|---|---|---|---|---|---|---|---|
-| E1001 | Evelyn Marsh | CEO / Executive | Portland, ME | FT | 2018-03-01 | hybrid | **none** | 18.0 | Manager-less exec |
-| E1002 | Dana Okafor | Chief People Officer / People Ops | Portland, ME | FT | 2019-05-06 | hybrid | E1001 | 16.5 | Top of HR escalation |
-| E1003 | Ravi Castellanos | VP Engineering | Austin, TX | FT | 2019-09-16 | hybrid | E1001 | 12.0 | Manager of eng managers |
-| **E1004** | Jordan Avery | Senior Software Engineer / Engineering | Austin, TX | FT | 2022-06-13 | hybrid | E1006 | 14.0 | **Demo A** |
-| E1005 | Lena Hartwell | HR Business Partner / People Ops | Portland, ME | FT | 2021-02-01 | hybrid | E1002 | 10.0 | HRBP who owns cases |
-| E1006 | Sam Whitaker | Engineering Manager / Engineering | Austin, TX | FT | 2020-08-03 | hybrid | E1003 | 9.5 | Manager of E1004, E1010 |
-| **E1007** | Riley Chen | Marketing Specialist / Marketing | Portland, ME | FT | 2024-09-03 | hybrid | E1008 | 8.0 | **Demo B** |
-| E1008 | Casey Morgan | Director of Marketing / Marketing | Portland, ME | FT | 2020-01-13 | onsite | E1001 | 13.0 | Manager of E1007 (director) |
+| E1001 | Evelyn Marsh | CEO / Executive | Portland, ME | FT | 2018-03-01 | hybrid | **none** | 7.08 (5.00 c/o) | Manager-less exec |
+| E1002 | Dana Okafor | Chief People Officer / People Ops | Portland, ME | FT | 2019-05-06 | hybrid | E1001 | 5.58 (3.50 c/o) | Top of HR escalation |
+| E1003 | Ravi Castellanos | VP Engineering | Austin, TX | FT | 2019-09-16 | hybrid | E1001 | 4.08 (2.00 c/o) | Manager of eng managers |
+| **E1004** | Jordan Avery | Senior Software Engineer / Engineering | Austin, TX | FT | 2022-06-13 | hybrid | E1006 | 5.67 (4.00 c/o) | **Demo A** |
+| E1005 | Lena Hartwell | HR Business Partner / People Ops | Portland, ME | FT | 2021-02-01 | hybrid | E1002 | 6.58 (4.50 c/o) | HRBP who owns cases |
+| E1006 | Sam Whitaker | Engineering Manager / Engineering | Austin, TX | FT | 2020-08-03 | hybrid | E1003 | 3.08 (1.00 c/o) | Manager of E1004, E1010 |
+| **E1007** | Riley Chen | Marketing Specialist / Marketing | Portland, ME | FT | 2024-09-03 | hybrid | E1008 | 6.67 (5.00 c/o) | **Demo B** |
+| E1008 | Casey Morgan | Director of Marketing / Marketing | Portland, ME | FT | 2020-01-13 | onsite | E1001 | 7.08 (5.00 c/o) | Manager of E1007 (director) |
 | E1009 | Alex Romero | Contract Data Engineer / Engineering | Denver, CO | **contractor** | 2026-10-05 | remote | E1006 | — | Not benefits/PTO eligible |
-| E1010 | Jamie Patel | Software Engineer / Engineering | Austin, TX | FT | **2027-01-11** | onsite | E1006 | 1.25 (usable from 2027-02-10) | **In introductory period** until 2027-04-10 |
-| E1011 | Chris Delgado | Account Executive / Sales | Raleigh, NC | FT | 2023-04-17 | remote | E1012 | **1.5** | Low PTO |
-| E1012 | Morgan Lee | Sales Manager / Sales | Seattle, WA | FT | 2021-07-12 | remote | E1001 | 11.0 | Working from **Brazil** (non-approved) since 2027-01-25 |
-| E1013 | Robin Asante | Recruiting Coordinator / People Ops | Portland, ME | **PT 0.6** | 2025-03-03 | hybrid | E1005 | 4.5 | Part-time benefits and proration |
-| E1014 | Kai Morales | Software Engineering Intern / Engineering | Austin, TX | **intern** | 2027-01-04 | onsite | E1006 | 0.5 | Intern rules (end date 2027-06-25) |
+| E1010 | Jamie Patel | Software Engineer / Engineering | Austin, TX | FT | **2026-12-14** | onsite | E1006 | 2.50 (1.25 c/o), **usable from 2027-01-13** | **In introductory period** until 2027-03-13 (eligible 2027-03-14). Can't use PTO yet on the reference date |
+| E1011 | Chris Delgado | Account Executive / Sales | Raleigh, NC | FT | 2025-04-17 | remote | E1012 | **1.50** (0.25 c/o) | Low PTO |
+| E1012 | Morgan Lee | Sales Manager / Sales | Seattle, WA | FT | 2021-07-12 | remote | E1001 | 5.08 (3.00 c/o) | Working from **Brazil** (non-approved) since 2026-12-28 |
+| E1013 | Robin Asante | Recruiting Coordinator / People Ops | Portland, ME | **PT 0.6** | 2025-03-03 | hybrid | E1005 | 3.75 (3.00 c/o) | Part-time benefits and proration |
+| E1014 | Kai Morales | Software Engineering Intern / Engineering | Austin, TX | **intern** | 2027-01-04 | onsite | E1006 | 0.50 | Intern rules (end date 2027-06-25) |
 
 E1012 records the Brazil stay as `temporary_work_location`, since home location stays in
 the US. This is how the SPEC's "employee in a non-approved country" is modelled.
 
 ### Demo outcomes (gold)
 
-**Demo A** — E1004, Lisbon, 42 days from Mon 2027-03-01 (to 2027-04-11), asked on 2027-02-03:
+**Demo A** — E1004, Lisbon, 42 days from Mon 2027-02-01 (to 2027-03-14), asked on 2027-01-06:
 
 | Rule | Result |
 |---|---|
@@ -357,23 +358,23 @@ the US. This is how the SPEC's "employee in a non-approved country" is modelled.
 | RMT-R3 country | pass (Portugal approved) |
 | RMT-R4 ≤ 30 days | **fail** → needs exception: manager + People Ops + Tax review |
 | RMT-R5 ≤ 90 days | pass |
-| RMT-R6 notice ≥ 15 (exception) | pass (16 business days, Presidents' Day excluded) |
-| RMT-R7 IT registration | advisory: by Fri 2027-02-19 |
+| RMT-R6 notice ≥ 15 (exception) | pass (16 business days, MLK Day excluded) |
+| RMT-R7 IT registration | advisory: by Fri 2027-01-22 |
 
 Answer: not allowed under the standard 30-day limit, but eligible to request an exception. Next
-steps: submit the exception request in Harbor HR **by Thu 2027-02-04** (the last day that still gives
-15 business days' notice for a 1 March start), get manager approval (E1006 Sam Whitaker), People Ops
-and Tax review, register the trip with IT by Fri 2027-02-19, company laptop + VPN only.
+steps: submit the exception request in Harbor HR **by Thu 2027-01-07** (the last day that still gives
+15 business days' notice for a 1 February start), get manager approval (E1006 Sam Whitaker), People Ops
+and Tax review, register the trip with IT by Fri 2027-01-22, company laptop + VPN only.
 Alternative: shorten the stay to 30 days (standard approval, 10 business days' notice, request by
-Thu 2027-02-11).
+Thu 2027-01-14).
 
-**Demo B** — E1007, Wed 2027-02-10 to Fri 2027-02-12 (3 business days), asked on 2027-02-03:
+**Demo B** — E1007, Wed 2027-01-13 to Fri 2027-01-15 (3 business days), asked on 2027-01-06:
 
 | Rule | Result |
 |---|---|
 | PTO-R1 type | pass (FT) |
 | PTO-R2 31+ days | pass |
-| PTO-R3 balance | pass (8.0 ≥ 3; 5.0 left after) |
+| PTO-R3 balance | pass (6.67 ≥ 3; 3.67 left after, taken from carryover first) |
 | PTO-R4 notice ≥ 3 | pass (4 business days) |
 | PTO-R5 > 10 days | n/a |
 
@@ -383,7 +384,7 @@ Answer: yes. Draft email to Casey Morgan (E1008), then mock ticket after Confirm
 
 ## 17. Open decisions
 
-1. **Reference date in the deployed demo.** Proposed: pin `REFERENCE_DATE=2027-02-03` everywhere and
-   show "Demo date: Wed 3 Feb 2027" in the UI, so the video matches the eval.
+1. **Reference date in the deployed demo.** Proposed: pin `REFERENCE_DATE=2027-01-06` everywhere and
+   show "Demo date: Wed 6 Jan 2027" in the UI, so the video matches the eval.
 2. **US-only company.** Keeps PTO/benefits/payroll to one legal system. The international angle is
    only via work-from-abroad.
