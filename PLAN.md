@@ -14,7 +14,7 @@ Estimated effort: ~25–35 focused hours with AI coding assistance.
 .
 ├── app/                    # FastAPI web app: main.py, routes, static/ (chat UI)
 ├── agent/                  # orchestrator, prompts, guardrails, trace, mcp_client.py, llm.py
-├── mcp_server/             # FastMCP server + tools ("mcp/ or equivalent")
+├── mcp_server/             # MCPServer (ex-FastMCP) + tools ("mcp/ or equivalent")
 ├── rag/                    # parsers, chunker, embedder, index (Chroma), retriever, ingest CLI
 ├── corpus/                 # 12 policy docs (.md / .html / .pdf)
 ├── mock_data/              # synthetic employees, PTO, benefits, offices, holidays, tickets
@@ -54,14 +54,14 @@ Estimated effort: ~25–35 focused hours with AI coding assistance.
 - [ ] Unit tests: parsers, chunker determinism, retrieval sanity (a "PTO carryover" query returns POL-PTO-001 in the top 3)
 
 ## Phase 3 — MCP server (1 day) · R-5
-- [ ] FastMCP server in `mcp_server/server.py` with the 8 tools, pydantic input models and structured errors
+- [ ] `MCPServer` (mcp 2.x) in `mcp_server/server.py` with the 8 tools, pydantic input models and structured errors
 - [ ] `check_policy_compliance` rule engine: each rule links to a doc_id and section
 - [ ] Confirmation-token flow for `create_mock_hr_ticket`. Writes only to `runtime/`
 - [ ] Test with **MCP Inspector** (`npx @modelcontextprotocol/inspector`) and save screenshots for the docs
 - [ ] pytest: stdio discovery lists 8 tools, a tool call on E1001, error cases (unknown employee, missing confirm)
 
 ## Phase 4 — Agent orchestrator (1.5–2 days) · R-3.5, R-4
-- [ ] `mcp_client.py`: a long-lived stdio `ClientSession` started in the FastAPI lifespan, plus reconnect and health ping
+- [ ] `mcp_client.py`: a long-lived stdio `mcp.Client` started in the FastAPI lifespan, plus a reconnect supervisor (on `MCPError` "Connection closed", -32000) and a health check via `list_tools(cache_mode="bypass")` (protocol 2026-07-28 removed `ping`). Proven in `scripts/spikes/mcp_stdio/`
 - [ ] Convert MCP `list_tools` schemas → OpenAI tool schemas (discovered at runtime, not hard-coded)
 - [ ] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
 - [ ] System prompt: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
