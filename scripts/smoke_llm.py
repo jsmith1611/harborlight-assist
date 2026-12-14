@@ -1,7 +1,8 @@
 """Smoke test: does the configured LLM provider do native tool calling?
 
-Usage:  python scripts/smoke_llm.py
-Reads LLM_PROVIDER, LLM_MODEL and the provider's API key from .env.
+Usage:  python scripts/smoke_llm.py [model]
+Reads LLM_PROVIDER, LLM_MODEL and the provider's API key from .env; a model argument overrides
+LLM_MODEL.
 Exits 0 if the model calls the tool and then uses its result in a final answer.
 """
 
@@ -12,11 +13,8 @@ import sys
 from dotenv import load_dotenv
 from openai import OpenAI
 
-BASE_URLS = {
-    "groq": "https://api.groq.com/openai/v1",
-    "openrouter": "https://openrouter.ai/api/v1",
-}
-KEY_VARS = {"groq": "GROQ_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from agent.llm import BASE_URLS, DEFAULT_MODELS, DEFAULT_PROVIDER, KEY_VARS  # noqa: E402
 
 TOOLS = [
     {
@@ -36,11 +34,11 @@ TOOLS = [
 
 def main() -> int:
     load_dotenv(".env")
-    provider = os.getenv("LLM_PROVIDER", "groq")
-    model = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
+    provider = os.getenv("LLM_PROVIDER", DEFAULT_PROVIDER)
     if provider not in BASE_URLS:
         print(f"Unknown LLM_PROVIDER {provider!r}; expected one of {list(BASE_URLS)}")
         return 2
+    model = sys.argv[1] if len(sys.argv) > 1 else os.getenv("LLM_MODEL", DEFAULT_MODELS[provider])
     api_key = os.getenv(KEY_VARS[provider])
     if not api_key:
         print(f"{KEY_VARS[provider]} is not set (copy .env.example to .env and fill it in)")

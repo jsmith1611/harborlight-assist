@@ -69,6 +69,8 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] `mcp_client.py`: a long-lived stdio `mcp.Client` started in the FastAPI lifespan, plus a reconnect supervisor (on `MCPError` "Connection closed", -32000) and a health check via `list_tools(cache_mode="bypass")` (protocol 2026-07-28 removed `ping`). Proven in `scripts/spikes/mcp_stdio/`. Done as `agent/mcp_client.py` (supervisor task; wiring into the lifespan comes with `app/main.py`)
 - [x] Convert MCP `list_tools` schemas → OpenAI tool schemas (discovered at runtime, not hard-coded)
 - [x] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
+- [x] **Decision (14 Dec): OpenRouter for every LLM call.** Groq's free tier (8,000 tokens/min, 100 requests/day, measured) allows about 25 questions a day; the eval needs well over 100. OpenRouter free models allow 20 requests/min and, after a one-time $10 credit purchase, 1,000 requests/day, so each call stays free. The brief allows OpenRouter and free providers. Groq stays available through `LLM_PROVIDER=groq`. Explain the $10 in `design-and-evaluation.md`
+- [ ] Pick the free model: run Demo A and B on GLM 5.3, Gemma 4 31B and Nemotron 3 Ultra (`python -m agent ... --model`) and compare tool choice, answer quality and latency
 - [ ] System prompt: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
 - [ ] Guardrails: pre-check (out-of-scope / ambiguous → refuse or clarify), post-check (claims with no citation → mark or regenerate), confirmation gate enforced in code (the LLM cannot get around it)
 - [ ] Query rewrite (R-3.2): turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
@@ -132,7 +134,8 @@ Script (~9 min):
 | Risk | Mitigation |
 |---|---|
 | Render 512 MB RAM limit | fastembed (ONNX) rather than torch, small model, one worker. Fallback: FAISS in place of Chroma |
-| Free-tier LLM rate limits during eval | Throttle and retry with backoff, cache judge results, OpenRouter fallback |
+| Free-tier LLM rate limits during eval | OpenRouter with the one-time $10 credit (1,000 requests/day), throttle to under 20 requests/min, cache judge results |
+| A free OpenRouter model is withdrawn | The model is one env var (`LLM_MODEL`); keep a tested second choice |
 | LLM skips tools or makes up citations | Strict system prompt, citation post-check, tool-required intents, fake-LLM tests for the control flow |
 | stdio subprocess dies on host | Supervisor that reconnects, `/health` shows degraded, graceful fallback message |
 | Cold start during demo/grading | Warm-up step in the demo and documented in deployed.md. Optional external uptime ping |

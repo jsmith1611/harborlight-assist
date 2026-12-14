@@ -1,7 +1,8 @@
 """The LLM client: one call = the conversation so far + the tools → text or tool calls.
 
-Groq (default) and OpenRouter both speak the OpenAI chat-completions API, so one client covers
-both; LLM_PROVIDER picks the base URL and the API key variable.
+OpenRouter (default) and Groq both speak the OpenAI chat-completions API, so one client covers
+both; LLM_PROVIDER picks the base URL and the API key variable. OpenRouter is the default because
+Groq's free tier (8,000 tokens a minute, 100 requests a day) is too small for the evaluation.
 
     llm = OpenAICompatibleLlm.from_env()
     reply = await llm.complete(messages, tools)
@@ -30,6 +31,8 @@ BASE_URLS = {
     "openrouter": "https://openrouter.ai/api/v1",
 }
 KEY_VARS = {"groq": "GROQ_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
+DEFAULT_PROVIDER = "openrouter"
+DEFAULT_MODELS = {"groq": "openai/gpt-oss-120b", "openrouter": "z-ai/glm-5.3:free"}
 
 
 @dataclass
@@ -78,12 +81,13 @@ class OpenAICompatibleLlm:
         )
 
     @classmethod
-    def from_env(cls) -> OpenAICompatibleLlm:
-        provider = os.getenv("LLM_PROVIDER", "groq")
+    def from_env(cls, model: str | None = None) -> OpenAICompatibleLlm:
+        """Settings from the environment; `model` overrides LLM_MODEL (e.g. to compare models)."""
+        provider = os.getenv("LLM_PROVIDER", DEFAULT_PROVIDER)
         return cls(
             provider=provider,
-            model=os.getenv("LLM_MODEL", "openai/gpt-oss-120b"),
-            api_key=os.getenv(KEY_VARS.get(provider, "GROQ_API_KEY")),
+            model=model or os.getenv("LLM_MODEL") or DEFAULT_MODELS.get(provider, ""),
+            api_key=os.getenv(KEY_VARS.get(provider, "")),
             seed=int(os.getenv("SEED", "42")),
         )
 
@@ -109,6 +113,9 @@ class OpenAICompatibleLlm:
         except (openai.APIConnectionError, openai.APITimeoutError, openai.InternalServerError) as e:
             raise LlmError("unavailable", "The language model is unreachable right now.") from e
 
+        if not response.choices:
+            # OpenRouter can answer 200 with no choices when the model's host fails upstream.
+            raise LlmError("unavailable", "The language model returned no answer.")
         message = response.choices[0].message
         usage = response.usage
         return LlmReply(

@@ -94,8 +94,13 @@ tool list is resent each time. So:
 - roughly **25–30 questions a day**, while the 26-item eval plus the four comparison runs need
   well over 100
 
-This needs a decision before the eval (Phase 7) and before recording the demo (see the open
-question in PLAN.md).
+**Decision: OpenRouter for every call.** Its free models allow 20 requests a minute and, after a
+one-time purchase of $10 of credit, 1,000 requests a day, while each call stays free. The brief
+names OpenRouter as an allowed provider. Nothing in the agent changed except the defaults:
+`LLM_PROVIDER` picks the base URL and key, and `LLM_MODEL` picks the model, so going back to Groq
+is a change to `.env`. Two OpenRouter details the client handles: a failed request still counts
+toward the daily limit, and a free model's host can fail upstream and answer with no choices, which
+the client turns into the usual "unavailable" error.
 
 ## The trace (R-4.3)
 

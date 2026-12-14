@@ -22,8 +22,8 @@ from agent.loop import run_agent
 from agent.mcp_client import McpConnection
 
 
-async def main(question: str, employee_id: str | None, show_args: bool) -> int:
-    llm = OpenAICompatibleLlm.from_env()
+async def main(question: str, employee_id: str | None, show_args: bool, model: str | None) -> int:
+    llm = OpenAICompatibleLlm.from_env(model)
     print(f"LLM: {llm.provider}/{llm.model}  employee: {employee_id or '-'}\n")
     mcp = McpConnection()
     if not await mcp.start():
@@ -62,5 +62,6 @@ if __name__ == "__main__":
     parser.add_argument("question")
     parser.add_argument("--employee", help="employee ID, e.g. E1007")
     parser.add_argument("--args", action="store_true", help="show each tool call's arguments")
+    parser.add_argument("--model", help="override LLM_MODEL, e.g. google/gemma-4-31b-it:free")
     options = parser.parse_args()
-    sys.exit(asyncio.run(main(options.question, options.employee, options.args)))
+    sys.exit(asyncio.run(main(options.question, options.employee, options.args, options.model)))
