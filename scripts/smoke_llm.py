@@ -35,9 +35,9 @@ TOOLS = [
 
 
 def main() -> int:
-    load_dotenv()
+    load_dotenv(".env")
     provider = os.getenv("LLM_PROVIDER", "groq")
-    model = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
+    model = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
     if provider not in BASE_URLS:
         print(f"Unknown LLM_PROVIDER {provider!r}; expected one of {list(BASE_URLS)}")
         return 2

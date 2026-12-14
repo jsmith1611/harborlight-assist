@@ -58,7 +58,7 @@ separate service later.
 | Language / runtime | Python 3.12 (pinned) | Best RAG/MCP library support. 3.14 is too new for some wheels |
 | Web framework | FastAPI + Uvicorn, static HTML/JS UI | Async (works with the async MCP client), automatic OpenAPI docs the grader can use |
 | Agent orchestration | Hand-written tool-calling loop (no framework) | Full control over the trace, step limit, guardrails and confirmation gate. Easy to explain in the demo |
-| LLM | OpenAI-compatible client. Default Groq `llama-3.3-70b-versatile`. OpenRouter fallback | Free tier, fast, reliable native tool calling. Provider/model/key come from env vars |
+| LLM | OpenAI-compatible client. Default Groq `openai/gpt-oss-120b` (backup `qwen/qwen3.8-27b`). OpenRouter fallback | Free tier, fast, reliable native tool calling. Provider/model/key come from env vars |
 | MCP | Official `mcp` Python SDK (FastMCP server, `ClientSession` client) | Reference implementation. Tools are discovered with `list_tools` |
 | Transport | stdio (subprocess started by the web app) | Fits a single free-tier service, needs no extra port, and is the simplest MCP transport. Streamable HTTP is an option for separate deployment |
 | Embeddings | `fastembed` with `BAAI/bge-small-en-v1.5` (384-d, ONNX) | Free, local, no PyTorch, fits within 512 MB RAM |
