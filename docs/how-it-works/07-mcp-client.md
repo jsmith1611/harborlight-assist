@@ -5,7 +5,7 @@ one connection to it open, discovers the 8 tools, and calls them for the agent. 
 dies or a call hangs, the client reconnects or retries once, and otherwise reports a clear
 failure instead of hanging.
 
-Code: [`app/mcp_client.py`](../../app/mcp_client.py) · tests:
+Code: [`agent/mcp_client.py`](../../agent/mcp_client.py) · tests:
 [`tests/test_mcp_client.py`](../../tests/test_mcp_client.py) · background:
 [`scripts/spikes/mcp_stdio/FINDINGS.md`](../../scripts/spikes/mcp_stdio/FINDINGS.md)
 

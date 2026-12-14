@@ -12,7 +12,7 @@ import uuid
 import pytest
 from mcp.client.stdio import StdioServerParameters
 
-from app.mcp_client import McpConnection, server_environment
+from agent.mcp_client import McpConnection, server_environment
 from rag.parsers import REPO_ROOT
 
 

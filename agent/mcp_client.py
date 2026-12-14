@@ -44,7 +44,7 @@ from mcp.types import CONNECTION_CLOSED, Tool
 
 from rag.parsers import REPO_ROOT
 
-log = logging.getLogger("app.mcp")
+log = logging.getLogger("agent.mcp")
 
 TOOL_TIMEOUT_SECONDS = float(os.getenv("MCP_TOOL_TIMEOUT_SECONDS", "20"))
 CONNECT_TIMEOUT_SECONDS = float(os.getenv("MCP_CONNECT_TIMEOUT_SECONDS", "60"))

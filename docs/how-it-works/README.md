@@ -12,6 +12,6 @@ and how to show it in the demo. Together they feed `design-and-evaluation.md` an
 | 4 | [Retrieval: from a question to cited policy text](04-retrieval.md) | `rag/retriever.py` |
 | 5 | [The MCP server: HR tools the agent discovers and calls](05-mcp-server.md) | `mcp_server/` |
 | 6 | [The compliance rule engine: policy checks computed in code](06-compliance-rules.md) | `mcp_server/compliance.py`, `mcp_server/business_days.py` |
-| 7 | [The MCP client: how the app connects to its tools and recovers](07-mcp-client.md) | `app/mcp_client.py` |
+| 7 | [The MCP client: how the app connects to its tools and recovers](07-mcp-client.md) | `agent/mcp_client.py` |
 
 Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).

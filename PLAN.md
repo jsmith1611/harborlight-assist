@@ -66,7 +66,7 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] pytest: stdio discovery lists 8 tools, a tool call on E1001, error cases (unknown employee, missing confirm)
 
 ## Phase 4 — Agent orchestrator (1.5–2 days) · R-3.5, R-4
-- [x] `mcp_client.py`: a long-lived stdio `mcp.Client` started in the FastAPI lifespan, plus a reconnect supervisor (on `MCPError` "Connection closed", -32000) and a health check via `list_tools(cache_mode="bypass")` (protocol 2026-07-28 removed `ping`). Proven in `scripts/spikes/mcp_stdio/`. Done as `app/mcp_client.py` (supervisor task; wiring into the lifespan comes with `app/main.py`)
+- [x] `mcp_client.py`: a long-lived stdio `mcp.Client` started in the FastAPI lifespan, plus a reconnect supervisor (on `MCPError` "Connection closed", -32000) and a health check via `list_tools(cache_mode="bypass")` (protocol 2026-07-28 removed `ping`). Proven in `scripts/spikes/mcp_stdio/`. Done as `agent/mcp_client.py` (supervisor task; wiring into the lifespan comes with `app/main.py`)
 - [ ] Convert MCP `list_tools` schemas → OpenAI tool schemas (discovered at runtime, not hard-coded)
 - [ ] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
 - [ ] System prompt: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
