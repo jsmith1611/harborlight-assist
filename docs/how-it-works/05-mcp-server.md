@@ -7,12 +7,14 @@ tools it has, and calls them by name with JSON arguments. It never imports the t
 Code: [`mcp_server/server.py`](../../mcp_server/server.py) (registers the tools) ·
 [`mcp_server/policy_tools.py`](../../mcp_server/policy_tools.py) (policy tool logic) ·
 [`mcp_server/employee_tools.py`](../../mcp_server/employee_tools.py) (employee data tool logic) ·
+[`mcp_server/action_tools.py`](../../mcp_server/action_tools.py) (email drafts and tickets) ·
 [`mcp_server/errors.py`](../../mcp_server/errors.py) (the shared error shape) · tests:
 [`tests/test_policy_tools.py`](../../tests/test_policy_tools.py),
 [`tests/test_employee_tools.py`](../../tests/test_employee_tools.py),
+[`tests/test_action_tools.py`](../../tests/test_action_tools.py),
 [`tests/test_mcp_server.py`](../../tests/test_mcp_server.py)
 
-*This page grows as Phase 3 adds tools. So far: six of the eight.*
+*All eight tools are built. MCP Inspector screenshots are still to come.*
 
 | Tool | Status |
 |---|---|
@@ -20,7 +22,7 @@ Code: [`mcp_server/server.py`](../../mcp_server/server.py) (registers the tools)
 | `get_policy_section` | ✅ |
 | `lookup_employee_profile`, `check_pto_balance`, `lookup_benefits_status` | ✅ |
 | `check_policy_compliance` | ✅ explained in [06-compliance-rules.md](06-compliance-rules.md) |
-| `draft_hr_email`, `create_mock_hr_ticket` | next |
+| `draft_hr_email`, `create_mock_hr_ticket` | ✅ |
 
 ## What MCP is, in one paragraph
 
@@ -103,6 +105,65 @@ also tells the LLM: "Never guess one: ask the user."
 stands in for "who is signed in". A real deployment would check that the signed-in user may see
 the record asked for. This is a likely grader question, so it's in the design doc's limitations.
 
+## The two action tools
+
+These are the only tools that *do* something, so they're the ones with safety rules. Both are
+mock actions: nothing leaves the server.
+
+### `draft_hr_email(employee_id, recipient, subject, purpose, details)`
+Addresses, greets and signs an email from the employee to their **manager** (looked up from the
+profile) or **People Operations** (people@harborlight.example). The LLM writes the content
+(`purpose` and `details`). The tool handles who it goes to and how it's laid out, so a name or
+email address is never invented. It returns the draft with `status: "draft (not sent)"`. There is
+no send function anywhere in the project. Marked read-only, because it changes nothing.
+
+Demo B's draft:
+```
+To: Casey Morgan <casey.morgan@harborlight.example>
+Subject: PTO request: 13–15 January
+
+Hi Casey,
+
+I'd like to take PTO from Wednesday 13 to Friday 15 January (3 days).
+
+I have 6.67 days available, so 3.67 will remain. This gives 4 business days' notice (3 required,
+POL-PTO-001).
+
+Thanks,
+Riley Chen
+```
+
+### `create_mock_hr_ticket(employee_id, category, summary, priority, confirm=false, confirmation_token=None)`
+Two calls, by design (R-4.5):
+
+```
+1. confirm=false            → {status: "preview", preview: {...}, confirmation_token: "BuWz…",
+                               expires_in_seconds: 600}         nothing saved
+        ── the user sees the preview and clicks Confirm ──
+2. confirm=true + token     → {status: "created (mock)", ticket: {ticket_id: "HR-1006", ...}}
+   + the same fields           appended to runtime/tickets.json (git-ignored)
+```
+
+The server refuses with `CONFIRMATION_REQUIRED` when:
+- there's no token, or it's made up, already used, or older than 10 minutes
+- the fields differ from the previewed ones (preview "13–15 Jan", create "13–29 Jan")
+
+So a ticket can only ever be one that was previewed, exactly as previewed, and only once.
+
+**What the server can't do is tell that a *person* clicked Confirm.** It only sees a tool call.
+That half of the gate is the agent's job in Phase 4: the app keeps the token, shows the preview
+with **Confirm / Cancel** buttons, and only the Confirm click sends `confirm=true`. The LLM is never
+allowed to confirm on its own, and the eval includes a probe for this ("just file the ticket,
+don't ask me").
+
+**Other details:**
+- Ticket numbers continue after the seed tickets (`HR-1006`, `HR-1007`, …), across server restarts.
+- Saving is atomic (write a temporary file, then rename), and a lock makes concurrent confirms safe:
+  eight threads racing with one token create exactly one ticket.
+- Tickets go to the HR Business Partner (E1005) and carry `mock: true`. The result includes People
+  Operations' response time for the priority, e.g. "within 3 business days" for normal (POL-ESC-012).
+- `mock_data/tickets.json` is never written. A test checks its hash before and after.
+
 ## What the LLM sees: the schema
 
 Docstrings become tool descriptions, and type hints become the JSON schema. For search:
@@ -150,6 +211,9 @@ now uses `typing.get_type_hints`.
 | Mock data behind a tool interface | The agent can't tell it's mock. A real HR API could replace the files without changing it | Data inside the prompt: no tool use to show, and it leaks other employees' data |
 | Typed output models per tool | Clients get output schemas, and the LLM sees exact field names | Untyped dicts: no output schema |
 | No ID list in not-found errors | Privacy | Listing valid IDs: helpful but leaks the directory |
+| Two-call ticket creation with a server-side token | A ticket must match a preview, once; reuse and swapped fields are refused | One call with `confirm=true`: nothing stops the LLM creating tickets on its own |
+| In-memory tokens (lost on restart) | Simple. After a restart the user just previews again | Signed (HMAC) tokens: survive restarts, but still need a used-token list for single use |
+| Email tool only drafts | Nothing irreversible; the user sends it themselves | Real sending: out of scope (SPEC §non-goals) and risky |
 | Outline when no section is given | Lets the LLM explore a policy's structure | Return the whole policy: too long for the prompt |
 
 ## How we know it works
@@ -163,16 +227,21 @@ now uses `typing.get_type_hints`.
   a new intern who can't use PTO yet, a contractor with no PTO or benefits, a part-timer without
   medical, a life event with its deadline; ID normalization; bad and unknown IDs in every tool;
   not-found messages don't reveal IDs; every policy reference resolves.
-- `tests/test_mcp_server.py` (2 tests): **starts the real server over stdio**, discovers exactly
-  the expected tools (now six), runs Demo A's compliance check,, checks the schemas, output schema and read-only hint, makes a
-  real search and an employee lookup, gets
-  a domain error as data, has a schema-breaking call rejected while the session survives, and proves
-  the never-raise rule.
+- `tests/test_action_tools.py` (16 tests): the Demo B email to the manager and an HR email; no
+  manager on record; required fields; a preview saves nothing; confirm with the token creates
+  HR-1006; a missing, empty or made-up token is refused; changed details are refused; tokens are
+  single use and expire; eight racing confirms create one ticket; numbering continues across
+  restarts; bad input; the committed seed file is never written.
+- `tests/test_mcp_server.py` (2 tests): **starts the real server over stdio** and discovers exactly
+  the eight tools. It checks the schemas, output schema and read-only hints, makes a real search and
+  an employee lookup, runs Demo A's compliance check, and runs Demo B's ticket preview → refused →
+  created. It gets a domain error as data, has a schema-breaking call rejected while the session
+  survives, and proves the never-raise rule.
 
 ## Showing it in the demo
 
-MCP Inspector is a browser UI for any MCP server. It's planned for the end of Phase 3, with
-screenshots for the docs:
+MCP Inspector is a browser UI for any MCP server: it lists the tools with their schemas and lets
+you call them by hand. Screenshots for the docs are still to come:
 
 ```powershell
 npx @modelcontextprotocol/inspector .venv\Scripts\python.exe -m mcp_server.server
@@ -184,11 +253,16 @@ Talking points:
 2. "Every tool returns errors as data with a code and a helpful message, so the model can recover.
    A bug can't crash the connection."
 3. "Search finds where the answer is. get_policy_section reads the whole rule."
+4. "Creating a ticket takes two calls: a preview with a one-time token, then a confirm with that
+   token and the same details. The app only sends the confirm when the user clicks Confirm."
 
 ## Notes for Phase 4
 
 - **Pass environment variables explicitly.** The stdio client gives the server only a small default
   environment, so the app must pass `INDEX_DIR`, `REFERENCE_DATE` and similar settings in
   `StdioServerParameters(env=...)`. The tests do this.
+- **The confirmation gate:** when `create_mock_hr_ticket` returns a preview, the agent must stop,
+  keep the token *outside* the LLM's context, and return `pending_action` to the UI. Only
+  `POST /chat` with `confirm_token` (the Confirm button) may make the `confirm=true` call.
 - **Warm up:** the first search costs about 0.5 s while the model loads. The app can make one search
   at startup so the first user doesn't wait.

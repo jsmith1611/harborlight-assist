@@ -31,6 +31,14 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from mcp_server.action_tools import (
+    ActionTools,
+    EmailResult,
+    Priority,
+    Recipient,
+    TicketCategory,
+    TicketResult,
+)
 from mcp_server.compliance import (
     ComplianceChecker,
     ComplianceResult,
@@ -56,8 +64,13 @@ server = MCPServer(
 policies = PolicyTools()
 employees = EmployeeTools()
 compliance = ComplianceChecker(employees)
+actions = ActionTools(employees)
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
+# Creates something (a mock ticket); not destructive, and not idempotent: two creates, two tickets.
+WRITES = ToolAnnotations(
+    read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False
+)
 
 
 def tool(annotations: ToolAnnotations):
@@ -194,6 +207,61 @@ def check_policy_compliance(
     given: do not recompute them. Dates are YYYY-MM-DD; "today" is the reference date.
     """
     return compliance.check(employee_id, request_type, details)
+
+
+@tool(READ_ONLY)
+def draft_hr_email(
+    employee_id: EmployeeId,
+    recipient: Annotated[
+        Recipient, Field(description="manager: the employee's manager. hr: People Operations.")
+    ],
+    subject: Annotated[str, Field(max_length=150, description="Email subject line.")],
+    purpose: Annotated[
+        str,
+        Field(max_length=500, description="The request, in one or two sentences, first person."),
+    ],
+    details: Annotated[
+        str,
+        Field(
+            max_length=2000,
+            description="Supporting facts: dates, balances, policy references. May be empty.",
+        ),
+    ] = "",
+) -> EmailResult:
+    """Draft an email from the employee to their manager or People Operations, addressed and
+    signed. The draft is NOT sent: show it to the user, who can copy and send it themselves.
+    """
+    return actions.draft_email(employee_id, recipient, subject, purpose, details)
+
+
+@tool(WRITES)
+def create_mock_hr_ticket(
+    employee_id: EmployeeId,
+    category: Annotated[TicketCategory, Field(description="Policy area of the request.")],
+    summary: Annotated[
+        str, Field(max_length=200, description="One line, e.g. 'PTO 2027-01-13 to 2027-01-15'.")
+    ],
+    priority: Annotated[
+        Priority,
+        Field(
+            description="urgent: harassment, safety. high: pay error, leave, accommodation. "
+            "normal: policy, PTO, benefits questions. low: feedback, documents."
+        ),
+    ] = "normal",
+    confirm: Annotated[
+        bool,
+        Field(description="false: preview only. true: create; needs the preview's token."),
+    ] = False,
+    confirmation_token: Annotated[
+        str | None, Field(description="The token from the preview, when confirm is true.")
+    ] = None,
+) -> TicketResult:
+    """Create a MOCK HR ticket in two steps. First call with confirm=false: returns a preview
+    and a confirmation_token, and creates nothing. Show the preview to the user. Only after the
+    user explicitly confirms, call again with confirm=true, the token and the same details.
+    Never confirm on the user's behalf.
+    """
+    return actions.ticket(employee_id, category, summary, priority, confirm, confirmation_token)
 
 
 if __name__ == "__main__":

@@ -22,12 +22,19 @@ EXPECTED_TOOLS = {
     "check_pto_balance",
     "lookup_benefits_status",
     "check_policy_compliance",
+    "draft_hr_email",
+    "create_mock_hr_ticket",
 }
 
 
 @pytest.fixture
-def params(index_path):
-    env = {**os.environ, "INDEX_DIR": str(index_path), "INDEX_COLLECTION": "test"}
+def params(index_path, tmp_path):
+    env = {
+        **os.environ,
+        "INDEX_DIR": str(index_path),
+        "INDEX_COLLECTION": "test",
+        "RUNTIME_DIR": str(tmp_path),  # mock tickets go here, not to the project's runtime/
+    }
     return StdioServerParameters(
         command=sys.executable, args=["-m", "mcp_server.server"], cwd=str(REPO_ROOT), env=env
     )
@@ -78,6 +85,18 @@ async def test_tools_are_discovered_and_called_over_stdio(params):
         content = result.structured_content
         assert content["outcome"] == "needs_exception"
         assert {d["by"] for d in content["deadlines"]} == {"2027-01-07", "2027-01-22"}
+
+        # Demo B's ticket: preview, refused without the token, created with it.
+        ticket = {"employee_id": "E1007", "category": "pto", "summary": "PTO 2027-01-13 to 15"}
+        preview = await client.call_tool("create_mock_hr_ticket", ticket)
+        token = preview.structured_content["confirmation_token"]
+        refused = await client.call_tool("create_mock_hr_ticket", {**ticket, "confirm": True})
+        assert refused.structured_content["error"]["code"] == "CONFIRMATION_REQUIRED"
+        created = await client.call_tool(
+            "create_mock_hr_ticket", {**ticket, "confirm": True, "confirmation_token": token}
+        )
+        assert created.structured_content["ticket"]["ticket_id"] == "HR-1006"
+        assert tools["create_mock_hr_ticket"].annotations.read_only_hint is False
 
 
 async def test_an_unexpected_exception_becomes_internal_error(monkeypatch):
