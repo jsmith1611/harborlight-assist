@@ -37,10 +37,10 @@ All company names, people and data are synthetic.
                      │   ├─ intent + guardrail pre-check                                                 │
                      │   ├─ tool-calling loop (max N steps) ──▶ LLM provider (Groq / OpenRouter, env)    │
                      │   ├─ trace recorder (tools, args, outputs, sources, escalation)                   │
-                     │   └─ MCP client (mcp SDK, ClientSession)                                          │
+                     │   └─ MCP client (mcp SDK `Client`)                                                │
                      │            │ stdio (JSON-RPC)                                                     │
                      │            ▼                                                                      │
-                     │  MCP server process (mcp_server/)  — FastMCP, 8 tools                             │
+                     │  MCP server process (mcp_server/)  — MCPServer, 8 tools                           │
                      │   ├─ policy tools ──▶ RAG index (rag/) : Chroma + fastembed bge-small             │
                      │   └─ data tools   ──▶ mock_data/*.json|csv  (+ tickets/drafts written to sandbox)  │
                      └───────────────────────────────────────────────────────────────────────────────────┘
@@ -58,8 +58,8 @@ separate service later.
 | Language / runtime | Python 3.12 (pinned) | Best RAG/MCP library support. 3.14 is too new for some wheels |
 | Web framework | FastAPI + Uvicorn, static HTML/JS UI | Async (works with the async MCP client), automatic OpenAPI docs the grader can use |
 | Agent orchestration | Hand-written tool-calling loop (no framework) | Full control over the trace, step limit, guardrails and confirmation gate. Easy to explain in the demo |
-| LLM | OpenAI-compatible client. Default Groq `llama-3.3-70b-versatile`. OpenRouter fallback | Free tier, fast, reliable native tool calling. Provider/model/key come from env vars |
-| MCP | Official `mcp` Python SDK (FastMCP server, `ClientSession` client) | Reference implementation. Tools are discovered with `list_tools` |
+| LLM | OpenAI-compatible client. Default Groq `openai/gpt-oss-120b` (backup `qwen/qwen3.8-27b`). OpenRouter fallback | Free tier, fast, reliable native tool calling. Provider/model/key come from env vars |
+| MCP | Official `mcp` Python SDK v2: `MCPServer` server (formerly FastMCP), `Client` over stdio | Reference implementation. Tools are discovered with `list_tools` |
 | Transport | stdio (subprocess started by the web app) | Fits a single free-tier service, needs no extra port, and is the simplest MCP transport. Streamable HTTP is an option for separate deployment |
 | Embeddings | `fastembed` with `BAAI/bge-small-en-v1.5` (384-d, ONNX) | Free, local, no PyTorch, fits within 512 MB RAM |
 | Vector store | Chroma (persistent, local dir) | Metadata filtering (`doc_id`, `category`), persistence, lightweight |
@@ -121,7 +121,7 @@ separate service later.
 - **R-4.6** Identity: the user picks a demo persona in the UI (employee ID dropdown) or puts `employee_id` in the API body. There is no real auth (documented limitation).
 
 ### R-5 MCP server & tools
-- **R-5.1** MUST run a FastMCP server in `mcp_server/`, launched as a stdio subprocess by the app's MCP client at startup. Tools are discovered with `session.list_tools()` and converted into LLM tool schemas. **There are no direct Python calls from the agent to tool code.**
+- **R-5.1** MUST run an `MCPServer` (mcp 2.x; formerly FastMCP) server in `mcp_server/`, launched as a stdio subprocess by the app's MCP client at startup. Tools are discovered with `client.list_tools()` and converted into LLM tool schemas. **There are no direct Python calls from the agent to tool code.**
 - **R-5.2** MUST expose at least 5 tools. We expose 8, with typed input schemas (pydantic) and JSON outputs:
 
 | Tool | Inputs | Output | Backed by |
