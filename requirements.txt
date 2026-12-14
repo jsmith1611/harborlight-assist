@@ -1,0 +1,13 @@
+# Runtime dependencies (Python 3.12). Top-level pins.
+fastapi==0.168.0
+uvicorn[standard]==0.57.0
+mcp==2.3.0
+openai==3.69.0
+chromadb==1.5.9
+fastembed==0.10.0
+pypdf==7.4.0
+beautifulsoup4==4.15.0
+markdown-it-py==4.3.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+httpx==0.29.0

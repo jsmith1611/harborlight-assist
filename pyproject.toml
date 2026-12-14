@@ -1,0 +1,20 @@
+[project]
+name = "harborlight-assist"
+version = "0.1.0"
+description = "Agentic HR policy assistant (RAG + MCP) for a fictional company. All data is synthetic."
+requires-python = ">=3.12,<3.13"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".chroma", "index", "runtime"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "ASYNC"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "live_llm: calls the real LLM provider; skipped unless RUN_LIVE_LLM=1 (never in CI)",
+]
