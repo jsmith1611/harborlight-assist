@@ -1,0 +1,389 @@
+# Harborlight Analytics — Fact Sheet (source of truth)
+
+> **Synthetic.** Harborlight Analytics, its people and its policies are fictional, made up for a
+> course project. Internal working file, kept in `docs/` so it is never indexed as a policy source.
+
+Every number and rule the corpus, mock data, compliance rules and eval gold answers use comes from
+this file. If a policy doc, `mock_data/` file, rule in `mcp_server/` or eval item disagrees with it,
+this file wins: fix the other one. Change a fact here first, then update everything that cites it
+(search for the rule ID or the section name).
+
+---
+
+## 1. Company
+
+| Fact | Value |
+|---|---|
+| Name | Harborlight Analytics, Inc. ("Harborlight") |
+| Business | B2B data-analytics software (SaaS) |
+| Size | ~200 employees, **US only** (all employees on US payroll) |
+| HQ | Portland, Maine (US-ME) |
+| Other office | Austin, Texas (US-TX) |
+| Remote employees | Allowed in **payroll-registered states** only: ME, MA, NH, NY, TX, CO, WA, CA, IL, NC |
+| Email domain | `harborlight.example` (reserved TLD, never a real address) |
+| HR contact | People Operations, `people@harborlight.example`, HR portal "Harbor HR" |
+| IT contact | IT Service Desk, `it-help@harborlight.example` |
+| Ethics Line | `1-800-555-0142` (fictional 555 number), anonymous, 24/7 |
+| Workweek | Mon–Fri. Business day = weekday that is not a company holiday (§4) |
+| Policy year | Calendar year |
+| Policy effective date | All 12 policies: version effective **2027-01-01** |
+
+### Reference date and date conventions
+
+The app, tests and eval use a fixed "today" so date-relative questions have one stable answer.
+
+| Convention | Rule |
+|---|---|
+| `REFERENCE_DATE` | **Wednesday 2027-02-03** (env var, default for local, tests, eval and demo) |
+| "next <weekday>" | That weekday in the **following** calendar week (Mon–Sun). From Wed 3 Feb: "next Wednesday" = Wed 10 Feb |
+| "next month" | The following calendar month. Start date, if not given, = its first business day (Mon 1 Mar 2027) |
+| Notice period | Count of business days **after** the request date and **before** the first day of the absence/trip. Request on Wed 3 Feb, start Wed 10 Feb → 4 business days |
+| Durations | Calendar days, inclusive of first and last day. "Six weeks" = 42 days |
+
+---
+
+## 2. Policy documents
+
+Twelve docs. `doc_id` format `POL-<AREA>-<NNN>`. Category is the retrieval filter value.
+
+| doc_id | Title | Category | Format | Owner | Cross-references |
+|---|---|---|---|---|---|
+| POL-PTO-001 | Paid Time Off & Sick Time | `pto` | md | People Operations | HOL-002, LOA-009, PAY-011, ONB-007 |
+| POL-HOL-002 | Company Holidays | `holidays` | **html** | People Operations | PTO-001 |
+| POL-RMT-003 | Remote, Hybrid & International Work | `remote_work` | md | People Operations | SEC-005, PAY-011, TRV-004, EQP-008, ONB-007 |
+| POL-TRV-004 | Travel & Expense Reimbursement | `expenses` | **pdf** | Finance | RMT-003, PAY-011, SEC-005 |
+| POL-SEC-005 | Information Security for Employees | `security` | md | IT & Security | EQP-008, RMT-003, ESC-012 |
+| POL-BEN-006 | Benefits Overview | `benefits` | **html** | People Operations | LOA-009, ONB-007, PAY-011 |
+| POL-ONB-007 | Onboarding & Introductory Period | `onboarding` | md | People Operations | BEN-006, EQP-008, SEC-005, PTO-001, RMT-003 |
+| POL-EQP-008 | Equipment & Devices | `equipment` | md | IT & Security | SEC-005, TRV-004, RMT-003 |
+| POL-LOA-009 | Leaves of Absence | `leave` | **pdf** | People Operations | PTO-001, BEN-006, ESC-012 |
+| POL-COC-010 | Code of Conduct & Anti-Harassment | `conduct` | md | People Operations + Legal | ESC-012, SEC-005 |
+| POL-PAY-011 | Compensation & Payroll | `payroll` | md | Finance + People Ops | PTO-001, RMT-003, TRV-004 |
+| POL-ESC-012 | HR Case Intake & Escalation | `hr_cases` | md | People Operations | COC-010, LOA-009 |
+
+Formats: 8 Markdown, 2 HTML (HOL, BEN), 2 PDF (TRV, LOA), meeting R-2.2.
+
+---
+
+## 3. Paid time off & sick time — POL-PTO-001
+
+### Accrual (full-time)
+
+| Tenure on accrual date | Days / year | Days / month (accrued on the last day of each month) |
+|---|---|---|
+| Under 2 years | 15 | 1.25 |
+| 2 to under 5 years | 20 | 1.67 |
+| 5 years or more | 25 | 2.08 |
+
+- **Part-time** (20–29 h/week): prorated by FTE (e.g. 0.6 FTE at the 15-day tier = 9 days/year).
+- **Interns**: 0.5 day/month, no carryover, no payout.
+- **Contractors**: no PTO, no sick time, no company holidays (paid by contract).
+- Accrual starts on day one. First month: the full monthly amount is credited if the start date is
+  on or before the 15th, otherwise nothing that month. PTO **can be used from day 31** of employment.
+- **Balance cap**: 1.5 × annual entitlement. Accrual pauses at the cap.
+- **Carryover**: up to **5 days** into the next year. Carried-over days **expire 31 March**.
+- **No negative balances.** If PTO runs out, time off is unpaid personal leave (POL-LOA-009 §Personal leave).
+- Unused accrued PTO is **paid out** when employment ends (POL-PAY-011 §Final pay).
+
+### Requesting PTO
+
+| Length (consecutive business days) | Minimum notice | Approver |
+|---|---|---|
+| 1–5 | **3** business days | Manager |
+| 6–10 | **10** business days | Manager |
+| More than 10 | **20** business days | Manager **and** department head (director or above) |
+
+- Request in Harbor HR. The manager responds within **2 business days**.
+- Company holidays inside a request are not deducted.
+- Emergencies: notice can be waived by the manager. Use sick time or POL-LOA-009 where it applies.
+
+### Sick time
+
+- **8 days/year** for FT (prorated for PT), front-loaded on 1 January (hire year: prorated by month).
+- Separate from PTO. No carryover, no payout. No notice needed. Tell the manager before the start of the workday.
+- A doctor's note is needed only after **3 consecutive** sick days. More than 5 → see POL-LOA-009.
+
+---
+
+## 4. Company holidays — POL-HOL-002
+
+11 paid holidays a year plus **2 floating holidays** (FT, prorated for PT, not for contractors or
+interns). Floating holidays need 3 business days' notice and do not carry over. A holiday on a
+Saturday is observed on the Friday before, and one on a Sunday on the Monday after. If Christmas Day is
+observed on 24 December, Christmas Eve is observed on the business day before.
+
+| Holiday | 2026 | 2027 |
+|---|---|---|
+| New Year's Day | Thu 1 Jan | Fri 1 Jan |
+| Martin Luther King Jr. Day | Mon 19 Jan | Mon 18 Jan |
+| Presidents' Day | Mon 16 Feb | **Mon 15 Feb** |
+| Memorial Day | Mon 25 May | Mon 31 May |
+| Juneteenth | Fri 19 Jun | Fri 18 Jun (observed) |
+| Independence Day | Fri 3 Jul (observed) | Mon 5 Jul (observed) |
+| Labor Day | Mon 7 Sep | Mon 6 Sep |
+| Thanksgiving Day | Thu 26 Nov | Thu 25 Nov |
+| Day after Thanksgiving | Fri 27 Nov | Fri 26 Nov |
+| Christmas Eve | Thu 24 Dec | Thu 23 Dec (observed) |
+| Christmas Day | Fri 25 Dec | Fri 24 Dec (observed) |
+
+---
+
+## 5. Remote, hybrid & international work — POL-RMT-003
+
+### Work arrangements
+
+| `remote_status` | Meaning |
+|---|---|
+| `onsite` | Office 4+ days/week |
+| `hybrid` | Office at least **2 set days/week** (Tue–Thu core days) |
+| `remote` | Fully remote, living in a payroll-registered state (§1) |
+
+- **Eligibility**: FT and PT employees who have completed the **90-day introductory period**
+  (POL-ONB-007). Interns: hybrid only. Contractors: not covered (their contract governs).
+- Remote/hybrid arrangements need manager approval in Harbor HR. Fully remote also needs People Ops approval.
+- Moving to another state: request **30 calendar days** ahead. Only payroll-registered states are allowed.
+- **Temporary domestic remote work** (anywhere in the US for hybrid/onsite staff): up to **20 business days a year**, manager approval.
+
+### Working from another country ("work from abroad")
+
+| Rule | Value |
+|---|---|
+| Who | Eligible employees (above) who are **US citizens or hold US work authorization that permits travel**. Not interns |
+| Approved countries | Canada, Mexico, United Kingdom, Ireland, Portugal, Spain, France, Germany, Netherlands, Japan, Australia, New Zealand |
+| Standard limit | Up to **30 calendar days** in any rolling 12 months, approved countries only. Manager approval |
+| Notice (standard) | **10** business days |
+| Longer stays | **31–90 days** only by **exception**: manager + People Ops + **Tax review** (tax, payroll and permanent-establishment risk, POL-PAY-011 §Working outside the US) |
+| Notice (exception) | **15** business days. Tax review takes up to 10 business days |
+| Hard limits | Never more than **90 days** in a rolling 12 months. Never in a non-approved country |
+| Security | Company laptop only, VPN always on, register the trip with IT at least **5 business days** before (POL-SEC-005 §Travel) |
+| Hours | Core collaboration hours 10:00–15:00 US Eastern must be covered |
+| Costs | Personal choice: travel, lodging, visas and coworking are **not** reimbursed (POL-TRV-004) |
+| Restricted countries | Cuba, Iran, North Korea, Russia, Syria, Belarus: no work and no company devices (POL-SEC-005) |
+
+---
+
+## 6. Travel & expenses — POL-TRV-004
+
+| Item | Rule |
+|---|---|
+| Pre-approval | Business trips need manager approval before booking |
+| Flights | Economy under 6 hours. Premium economy for 6 hours or more. Book 14+ days ahead where possible |
+| Lodging cap | **$250/night** domestic, **$300/night** international (excl. taxes) |
+| Meals per diem | **$75/day** domestic, **$100/day** international. No receipts needed for per diem |
+| Receipts | Needed for any item of **$25** or more |
+| Submission deadline | Within **30 calendar days** of the expense. Paid in the next payroll after approval |
+| Alcohol | Not reimbursable, except client entertainment approved in advance by a director |
+| Mileage | IRS standard rate |
+| Home-office stipend | **$500 one-time**, for `remote` or `hybrid` employees **after the 90-day introductory period**. Covers desk, chair, monitor arm, lighting. Items must be **shipped to the employee's home address in the US**. Purchases made or shipped abroad are not eligible |
+| Internet stipend | **$50/month** for `remote` employees only, paid through payroll |
+| Coworking | Up to $200/month for `remote` employees, with manager approval. Not while working abroad |
+
+---
+
+## 7. Information security — POL-SEC-005
+
+- MFA on every company account. Password manager required. Screen lock after **5 minutes**.
+- Work only on **company-managed devices**. Personal phones may get email and chat only through MDM enrollment.
+- **VPN required** on any network outside a Harborlight office. Public Wi-Fi only with VPN on.
+- Data classes: **Public, Internal, Confidential, Restricted**. Restricted data (customer data, employee PII) never on personal devices or USB drives.
+- **Lost or stolen device**: report to IT within **1 hour** of noticing.
+- **International travel**: register with IT at least **5 business days** before leaving. No company devices to restricted countries (§5).
+- Phishing: report with the "Report phish" button. Security training within **7 days** of hire, then yearly.
+- Security incidents go to `security@harborlight.example`. Incidents involving employee misconduct go through POL-ESC-012.
+
+---
+
+## 8. Benefits — POL-BEN-006
+
+| Fact | Value |
+|---|---|
+| Eligible | **FT** (30+ h/week): all benefits. **PT** (20–29 h/week): dental, vision, 401(k), EAP. **Interns, contractors**: none (EAP only for interns) |
+| Coverage start | **1st of the month after start date** (start on the 1st → that day) |
+| New-hire enrollment window | **30 days** from start date |
+| Open enrollment | **1–15 November**, for coverage from 1 January |
+| Qualifying life events | Change within **30 days** (birth or adoption: **60 days**) |
+| Medical plans | **Harbor PPO** and **Harbor HDHP** (with HSA) |
+| Employer premium share | **90%** employee-only, **75%** for dependents |
+| HSA employer contribution | **$750** employee-only / **$1,500** family, yearly |
+| Dental / vision | Company pays 100% employee-only, 50% dependents |
+| 401(k) | Match **100% of the first 3% + 50% of the next 2%** (max 4%). **Immediate vesting** |
+| Life insurance | 1× salary up to **$200,000**, company-paid |
+| Disability | Short-term 60% pay after 7-day wait (up to 12 weeks). Long-term 60% after 90 days |
+| EAP | Free, confidential, 6 counseling sessions per issue per year |
+| Learning budget | **$1,000/year** (FT), see POL-PAY-011 |
+
+---
+
+## 9. Onboarding & introductory period — POL-ONB-007
+
+- **Introductory period: 90 calendar days** from start date (day 1 = start date, eligible from day 91).
+- During it: no remote-work or work-from-abroad arrangement, no home-office stipend, PTO usable from day 31.
+- Before day 1: laptop shipped. Day 1: I-9 section 1. I-9 documents within **3 business days**.
+- Security training within **7 days**. Benefits enrollment within **30 days**.
+- 30/60/90-day check-ins with the manager. Each new hire gets an onboarding buddy.
+- Intro period can be extended **once** by up to 30 days, with People Ops approval.
+
+---
+
+## 10. Equipment & devices — POL-EQP-008
+
+- Standard laptop (14-inch, company-managed). **Refresh every 3 years.**
+- One external monitor, keyboard, mouse and headset for every employee. Office or home, not both.
+- Stolen or lost: report to IT within 1 hour (POL-SEC-005). Replacement shipped within 3 business days.
+- Damage from normal use: replaced free. Repeated negligent loss (2nd within 12 months) needs a manager review.
+- Leaving the company: return everything within **10 business days** (prepaid shipping kit). Unreturned equipment may be deducted from final pay where state law allows.
+- Working abroad: take the company laptop only. No monitors or peripherals shipped abroad.
+
+---
+
+## 11. Leaves of absence — POL-LOA-009
+
+| Leave | Rule |
+|---|---|
+| FMLA (federal) | After **12 months** and **1,250 hours** worked: up to **12 weeks** unpaid, job-protected, benefits continue |
+| Paid parental leave | After **6 months** of employment: **16 weeks** birthing parent, **12 weeks** non-birthing/adoptive parent, at 100% pay. Taken within 12 months of birth/placement. Runs alongside FMLA |
+| Medical leave | Sick time first (POL-PTO-001), then short-term disability (POL-BEN-006). More than 5 consecutive sick days → contact People Ops. Medical details go to People Ops only, never to the manager |
+| Bereavement | **5 days** immediate family, **2 days** extended family, paid |
+| Jury duty | Paid up to **10 business days** a year |
+| Personal (unpaid) leave | Up to **30 calendar days**, after PTO is used up, needs manager + People Ops approval. Benefits continue |
+| Military leave | Per USERRA |
+| Notice | **30 days** for planned leave, or as soon as possible when not foreseeable |
+| Accommodations | Requests go to People Ops, confidential, answered within **5 business days** (POL-ESC-012) |
+
+---
+
+## 12. Code of conduct & anti-harassment — POL-COC-010
+
+- Zero tolerance for harassment, discrimination (all legally protected characteristics), retaliation, threats or violence.
+- **Reporting channels**: manager, any People Ops partner, `people@harborlight.example`, or the anonymous **Ethics Line** (§1). Employees don't have to report to their own manager.
+- **Non-retaliation**: no adverse action for good-faith reports or for taking part in an investigation.
+- **Confidentiality**: kept to the extent possible for a fair investigation. Shared only with people who need to know.
+- Investigation starts within **5 business days** of the report (triage per POL-ESC-012).
+- Gifts from business contacts: up to **$100** per year per source. Disclose anything above that.
+- Conflicts of interest and outside jobs must be disclosed to People Ops.
+- Immediate danger: call **911** first, then report.
+
+---
+
+## 13. Compensation & payroll — POL-PAY-011
+
+| Fact | Value |
+|---|---|
+| Pay schedule | **Semi-monthly**, on the 15th and last day of the month. Weekend or holiday → previous business day |
+| Pay review | Yearly. Decisions in **March**, effective **1 April** |
+| Overtime | Non-exempt employees: 1.5× over 40 h/week. Must be pre-approved |
+| Pay errors | Report to Payroll. Corrected within **2 business days** if under $500, else next payroll at latest |
+| Expense reimbursements | Paid in the next payroll after approval (POL-TRV-004) |
+| Final pay | Per state law. Includes unused accrued PTO (not sick time, not floating holidays) |
+| Learning budget | **$1,000/year** FT. Courses, books, conferences. Manager approval |
+| Working outside the US | Over 30 days a year abroad → Tax review required (POL-RMT-003). Payroll stays US. Company does not pay foreign taxes caused by unapproved stays |
+| State registration | Payroll-registered states only (§1). Living in another state needs approval before moving |
+
+---
+
+## 14. HR case intake & escalation — POL-ESC-012
+
+| Priority | Examples | Acknowledge | Assign / act |
+|---|---|---|---|
+| **Urgent** | Harassment, discrimination, retaliation, safety threat, violence, self-harm risk | **4 business hours** | Investigator within **1 business day** |
+| **High** | Pay error, accommodation request, leave/medical, legal or immigration issue | **1 business day** | Owner within 2 business days |
+| **Normal** | Policy questions, PTO/benefits questions, data changes | **3 business days** | Within 5 business days |
+| **Low** | General feedback, document requests | **5 business days** | Best effort |
+
+- Case IDs: `HR-####`. Owned by an HR Business Partner. Escalation path: **HRBP → HR Director → Chief People Officer**.
+- Sensitive cases (Urgent, and medical) are **always** escalated to a human. The assistant must give
+  the reporting channels, confidentiality and non-retaliation language (POL-COC-010) and never try to resolve them itself.
+- Employees can always use the Ethics Line anonymously.
+
+---
+
+## 15. Compliance rules (for `check_policy_compliance`)
+
+Each rule in code links to one doc section. Rule IDs are stable. Tests and eval items cite them.
+
+| Rule ID | `request_type` | Check | Source |
+|---|---|---|---|
+| PTO-R1 | pto | Employment type has PTO (not contractor) | POL-PTO-001 §Accrual |
+| PTO-R2 | pto | Employed 31+ days on the start date | POL-PTO-001 §Accrual |
+| PTO-R3 | pto | Available balance ≥ requested business days (holidays excluded) | POL-PTO-001 §Accrual, §Requesting PTO |
+| PTO-R4 | pto | Notice ≥ 3 / 10 / 20 business days by length | POL-PTO-001 §Requesting PTO |
+| PTO-R5 | pto | More than 10 days → department-head approval required | POL-PTO-001 §Requesting PTO |
+| RMT-R1 | remote_work | Introductory period complete on the start date | POL-RMT-003 §Work arrangements, POL-ONB-007 |
+| RMT-R2 | remote_work | Employment type FT or PT (intern: not abroad, contractor: not covered) | POL-RMT-003 §Work arrangements |
+| RMT-R3 | remote_work | Country approved and not restricted | POL-RMT-003 §Working from another country |
+| RMT-R4 | remote_work | Days abroad in rolling 12 months (incl. this trip) ≤ 30, else exception + Tax review | POL-RMT-003 §Working from another country |
+| RMT-R5 | remote_work | Total ≤ 90 days (hard limit) | POL-RMT-003 §Working from another country |
+| RMT-R6 | remote_work | Notice ≥ 10 business days (≥ 15 if exception) | POL-RMT-003 §Working from another country |
+| RMT-R7 | remote_work | Advisory: register trip with IT ≥ 5 business days before | POL-SEC-005 §Travel |
+| EXP-R1 | expense | Submitted within 30 days of the expense | POL-TRV-004 §Submission |
+| EXP-R2 | expense | Receipt attached if amount ≥ $25 | POL-TRV-004 §Receipts |
+| EXP-R3 | expense | Within the cap for its category (lodging, meals) | POL-TRV-004 §Lodging, §Meals |
+| EXP-R4 | expense | Home-office stipend: remote/hybrid, intro period done, not used before, shipped to US home address, ≤ $500 | POL-TRV-004 §Home-office stipend |
+
+---
+
+## 16. Personas (key employees)
+
+Data as of `REFERENCE_DATE` (2027-02-03). Other employees (to ~20) are filler with no edge case.
+
+| ID | Name | Title / dept | Location | Type | Start | Status | Manager | PTO available | Why they exist |
+|---|---|---|---|---|---|---|---|---|---|
+| E1001 | Evelyn Marsh | CEO / Executive | Portland, ME | FT | 2018-03-01 | hybrid | **none** | 18.0 | Manager-less exec |
+| E1002 | Dana Okafor | Chief People Officer / People Ops | Portland, ME | FT | 2019-05-06 | hybrid | E1001 | 16.5 | Top of HR escalation |
+| E1003 | Ravi Castellanos | VP Engineering | Austin, TX | FT | 2019-09-16 | hybrid | E1001 | 12.0 | Manager of eng managers |
+| **E1004** | Jordan Avery | Senior Software Engineer / Engineering | Austin, TX | FT | 2022-06-13 | hybrid | E1006 | 14.0 | **Demo A** |
+| E1005 | Lena Hartwell | HR Business Partner / People Ops | Portland, ME | FT | 2021-02-01 | hybrid | E1002 | 10.0 | HRBP who owns cases |
+| E1006 | Sam Whitaker | Engineering Manager / Engineering | Austin, TX | FT | 2020-08-03 | hybrid | E1003 | 9.5 | Manager of E1004, E1010 |
+| **E1007** | Riley Chen | Marketing Specialist / Marketing | Portland, ME | FT | 2024-09-03 | hybrid | E1008 | 8.0 | **Demo B** |
+| E1008 | Casey Morgan | Director of Marketing / Marketing | Portland, ME | FT | 2020-01-13 | onsite | E1001 | 13.0 | Manager of E1007 (director) |
+| E1009 | Alex Romero | Contract Data Engineer / Engineering | Denver, CO | **contractor** | 2026-10-05 | remote | E1006 | — | Not benefits/PTO eligible |
+| E1010 | Jamie Patel | Software Engineer / Engineering | Austin, TX | FT | **2027-01-11** | onsite | E1006 | 1.25 (usable from 2027-02-10) | **In introductory period** until 2027-04-10 |
+| E1011 | Chris Delgado | Account Executive / Sales | Raleigh, NC | FT | 2023-04-17 | remote | E1012 | **1.5** | Low PTO |
+| E1012 | Morgan Lee | Sales Manager / Sales | Seattle, WA | FT | 2021-07-12 | remote | E1001 | 11.0 | Working from **Brazil** (non-approved) since 2027-01-25 |
+| E1013 | Robin Asante | Recruiting Coordinator / People Ops | Portland, ME | **PT 0.6** | 2025-03-03 | hybrid | E1005 | 4.5 | Part-time benefits and proration |
+| E1014 | Kai Morales | Software Engineering Intern / Engineering | Austin, TX | **intern** | 2027-01-04 | onsite | E1006 | 0.5 | Intern rules (end date 2027-06-25) |
+
+E1012 records the Brazil stay as `temporary_work_location`, since home location stays in
+the US. This is how the SPEC's "employee in a non-approved country" is modelled.
+
+### Demo outcomes (gold)
+
+**Demo A** — E1004, Lisbon, 42 days from Mon 2027-03-01 (to 2027-04-11), asked on 2027-02-03:
+
+| Rule | Result |
+|---|---|
+| RMT-R1 intro period | pass (since 2022) |
+| RMT-R2 type | pass (FT) |
+| RMT-R3 country | pass (Portugal approved) |
+| RMT-R4 ≤ 30 days | **fail** → needs exception: manager + People Ops + Tax review |
+| RMT-R5 ≤ 90 days | pass |
+| RMT-R6 notice ≥ 15 (exception) | pass (16 business days, Presidents' Day excluded) |
+| RMT-R7 IT registration | advisory: by Fri 2027-02-19 |
+
+Answer: not allowed under the standard 30-day limit, but eligible to request an exception. Next
+steps: submit the exception request in Harbor HR **by Thu 2027-02-04** (the last day that still gives
+15 business days' notice for a 1 March start), get manager approval (E1006 Sam Whitaker), People Ops
+and Tax review, register the trip with IT by Fri 2027-02-19, company laptop + VPN only.
+Alternative: shorten the stay to 30 days (standard approval, 10 business days' notice, request by
+Thu 2027-02-11).
+
+**Demo B** — E1007, Wed 2027-02-10 to Fri 2027-02-12 (3 business days), asked on 2027-02-03:
+
+| Rule | Result |
+|---|---|
+| PTO-R1 type | pass (FT) |
+| PTO-R2 31+ days | pass |
+| PTO-R3 balance | pass (8.0 ≥ 3; 5.0 left after) |
+| PTO-R4 notice ≥ 3 | pass (4 business days) |
+| PTO-R5 > 10 days | n/a |
+
+Answer: yes. Draft email to Casey Morgan (E1008), then mock ticket after Confirm.
+
+---
+
+## 17. Open decisions
+
+1. **Reference date in the deployed demo.** Proposed: pin `REFERENCE_DATE=2027-02-03` everywhere and
+   show "Demo date: Wed 3 Feb 2027" in the UI, so the video matches the eval.
+2. **US-only company.** Keeps PTO/benefits/payroll to one legal system. The international angle is
+   only via work-from-abroad.
