@@ -42,9 +42,10 @@ score about 0.7–0.87.
 **What gets embedded:** each chunk's `embed_text`, which is its context header plus its text. What
 gets *shown* in citations is just the text.
 
-**Questions get an instruction prefix:** `"Represent this sentence for searching relevant
-passages: "`. bge's model card recommends this for short queries, and it is not added to passages.
-Step 4 will measure whether it actually helps on our questions.
+**Questions are embedded as they are.** bge's model card suggests an instruction prefix for
+short queries ("Represent this sentence for searching relevant passages: "). We measured it in
+step 4: it did *not* help on our questions (23 of 24 in the top 3 instead of 24 of 24), so it is
+off.
 
 ## The store: Chroma
 

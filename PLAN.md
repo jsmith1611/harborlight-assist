@@ -55,8 +55,8 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] Parsers: `md`, `html` (BeautifulSoup), `pdf` (pypdf) → `Document{doc_id, title, sections[]}`
 - [x] Heading-aware chunker with a token window and overlap. Deterministic chunk IDs
 - [x] fastembed embedder + Chroma persistent index. `python -m rag.ingest --rebuild` prints doc and chunk counts
-- [ ] Retriever: top-k, category filter, score threshold, optional query rewrite
-- [ ] Unit tests: parsers, chunker determinism, retrieval sanity (a "PTO carryover" query returns POL-PTO-001 in the top 3)
+- [x] Retriever: top-k, category and doc_id filters, score threshold (0.60, calibrated by `scripts/calibrate_retrieval.py`). Query rewrite moves to Phase 4: it needs the LLM and the employee's context
+- [x] Unit tests: parsers, chunker determinism, retrieval sanity (a "PTO carryover" query returns POL-PTO-001 in the top 3)
 
 ## Phase 3 — MCP server (1 day) · R-5
 - [ ] `MCPServer` (mcp 2.x) in `mcp_server/server.py` with the 8 tools, pydantic input models and structured errors
@@ -71,6 +71,7 @@ Sat 9 – Sun 10 Jan as buffer.
 - [ ] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
 - [ ] System prompt: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
 - [ ] Guardrails: pre-check (out-of-scope / ambiguous → refuse or clarify), post-check (claims with no citation → mark or regenerate), confirmation gate enforced in code (the LLM cannot get around it)
+- [ ] Query rewrite (R-3.2): turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
 - [ ] Trace recorder → response `trace[]` and JSON-lines log
 - [ ] Tests with a scripted fake LLM: workflow A and B sequences, MCP-down path, missing employee ID, ambiguous request
 

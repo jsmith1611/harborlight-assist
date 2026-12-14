@@ -1,7 +1,6 @@
 """Embedder, Chroma index and ingest pipeline (step 3).
 
-One real index is built into a temporary folder for the whole module (~15 s): real corpus,
-real chunker, real embedding model. Nothing touches the project's own index/ folder.
+Uses the real index built once per test run into a temporary folder (tests/conftest.py).
 """
 
 import math
@@ -17,13 +16,6 @@ from rag.parsers import parse_corpus
 @pytest.fixture(scope="module")
 def chunks():
     return chunk_corpus(parse_corpus())
-
-
-@pytest.fixture(scope="module")
-def index_path(tmp_path_factory):
-    path = tmp_path_factory.mktemp("index")
-    ingest(path=path, name="test")
-    return path
 
 
 @pytest.fixture

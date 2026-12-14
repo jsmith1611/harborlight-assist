@@ -22,9 +22,10 @@ from fastembed import TextEmbedding
 MODEL_NAME = os.getenv("EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 DIMENSIONS = 384
 
-# The bge model card recommends this instruction in front of short search queries (not in front
-# of the passages being searched). Step 4 measures whether it helps on our questions.
-QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+# bge's model card suggests putting "Represent this sentence for searching relevant passages: "
+# in front of short queries. Measured on our questions (scripts/calibrate_retrieval.py) it did not
+# help: 23/24 instead of 24/24 in the top 3, with lower scores. So queries are embedded as-is.
+QUERY_PREFIX = ""
 
 
 @lru_cache(maxsize=1)
