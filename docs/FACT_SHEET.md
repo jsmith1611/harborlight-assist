@@ -242,6 +242,14 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 - 30/60/90-day check-ins with the manager. Each new hire gets an onboarding buddy.
 - Intro period can be extended **once** by up to 30 days, with People Ops approval.
 
+### Details stated in the doc (keep consistent)
+
+- Code of Conduct signed within **7 days**. Orientation every Monday (or day 1). Laptop not arrived 2 business days before start → contact IT.
+- Buddy meets in week 1, then at least every 2 weeks. Extension agreed in writing **before day 90**.
+- Occasional days at home by agreement during the intro period. Regular hybrid/remote only after day 90 (unless offer says remote).
+- Intro period does not restart on an internal move. Employment is at will.
+- Example used in the doc: start 20 Jan → coverage 1 Feb, enrollment by 19 Feb. Start Mon 14 Dec → day 90 = 13 Mar, eligible 14 Mar.
+
 ---
 
 ## 10. Equipment & devices — POL-EQP-008
@@ -252,6 +260,13 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 - Damage from normal use: replaced free. Repeated negligent loss (2nd within 12 months) needs a manager review.
 - Leaving the company: return everything within **10 business days** (prepaid shipping kit). Unreturned equipment may be deducted from final pay where state law allows.
 - Working abroad: take the company laptop only. No monitors or peripherals shipped abroad.
+
+### Details stated in the doc (keep consistent)
+
+- Engineering/data roles get a higher-spec laptop. Hybrid: shared office desks have monitors and docks.
+- No company phones except on-call roles. Theft → police report number to IT.
+- Old device returned within 10 business days of receiving a new one. Devices are never sold to employees.
+- Medical ergonomic equipment = accommodation (People Ops), not the stipend. Software only from the company portal.
 
 ---
 
@@ -282,6 +297,13 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 - Conflicts of interest and outside jobs must be disclosed to People Ops.
 - Immediate danger: call **911** first, then report.
 
+### Details stated in the doc (keep consistent)
+
+- Confirmed yearly. Managers pass reports to People Ops **the same day** and don't investigate.
+- Interim measures possible (not discipline). Both parties told whether substantiated. Knowingly false reports breach the Code.
+- Relationships: disclose only if in the reporting line or able to influence pay/reviews. Second jobs usually OK, disclose.
+- Retaliation is itself an Urgent case.
+
 ---
 
 ## 13. Compensation & payroll — POL-PAY-011
@@ -298,6 +320,14 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 | Working outside the US | Over 30 days a year abroad → Tax review required (POL-RMT-003). Payroll stays US. Company does not pay foreign taxes caused by unapproved stays |
 | State registration | Payroll-registered states only (§1). Living in another state needs approval before moving |
 
+### Details stated in the doc (keep consistent)
+
+- Payroll contact `payroll@harborlight.example`. 24 paydays. Bank changes 5 business days before payday. W-2 in Harbor HR by 31 Jan.
+- Pay bands in job postings, no location-based pay within payroll states. Recommendations in Feb. Hires after 1 Oct reviewed next cycle. Promotions effective 1st or 16th.
+- Learning budget does not carry over. No pay advances. EAP includes financial counseling (POL-BEN-006 must say so).
+- **Benefits end on the last day of the month employment ends** (POL-BEN-006 must match).
+- Employees may discuss their own pay.
+
 ---
 
 ## 14. HR case intake & escalation — POL-ESC-012
@@ -313,6 +343,14 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 - Sensitive cases (Urgent, and medical) are **always** escalated to a human. The assistant must give
   the reporting channels, confidentiality and non-retaliation language (POL-COC-010) and never try to resolve them itself.
 - Employees can always use the Ethics Line anonymously.
+
+### Details stated in the doc (keep consistent)
+
+- **Business hours: 9:00–17:00 US Eastern.** Managers log cases the same business day. Ambiguous priority → the higher one.
+- Missed SLA → automatic escalation. Weekly updates on open High/Urgent cases. Reopen within 10 business days.
+- HR Director: overdue/complex cases or ones involving the employee's manager. CPO: executives, People Ops staff, appeals, legal risk.
+- Sensitive = all Urgent + medical, accommodation, personal crisis. Automated assistants: stop, give channels + confidentiality + non-retaliation, offer a case and create it only after confirmation, ask no more detail than needed, no legal/medical advice.
+- Example in the doc: Urgent report Fri 16:00 → acknowledged by Mon 12:00.
 
 ---
 
