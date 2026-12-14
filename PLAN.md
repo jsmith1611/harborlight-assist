@@ -59,11 +59,11 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] Unit tests: parsers, chunker determinism, retrieval sanity (a "PTO carryover" query returns POL-PTO-001 in the top 3)
 
 ## Phase 3 — MCP server (1 day) · R-5
-- [ ] `MCPServer` (mcp 2.x) in `mcp_server/server.py` with the 8 tools, pydantic input models and structured errors
-- [ ] `check_policy_compliance` rule engine: each rule links to a doc_id and section
-- [ ] Confirmation-token flow for `create_mock_hr_ticket`. Writes only to `runtime/`
+- [x] `MCPServer` (mcp 2.x) in `mcp_server/server.py` with the 8 tools, pydantic input models and structured errors
+- [x] `check_policy_compliance` rule engine: each rule links to a doc_id and section (16 rules, both demo outcomes match the fact sheet)
+- [x] Confirmation-token flow for `create_mock_hr_ticket`. Writes only to `runtime/` (single-use, 10-minute tokens bound to the previewed fields)
 - [ ] Test with **MCP Inspector** (`npx @modelcontextprotocol/inspector`) and save screenshots for the docs
-- [ ] pytest: stdio discovery lists 8 tools, a tool call on E1001, error cases (unknown employee, missing confirm)
+- [x] pytest: stdio discovery lists 8 tools, a tool call on E1001, error cases (unknown employee, missing confirm)
 
 ## Phase 4 — Agent orchestrator (1.5–2 days) · R-3.5, R-4
 - [ ] `mcp_client.py`: a long-lived stdio `mcp.Client` started in the FastAPI lifespan, plus a reconnect supervisor (on `MCPError` "Connection closed", -32000) and a health check via `list_tools(cache_mode="bypass")` (protocol 2026-07-28 removed `ping`). Proven in `scripts/spikes/mcp_stdio/`
