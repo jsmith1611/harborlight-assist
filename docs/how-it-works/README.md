@@ -1,0 +1,14 @@
+# How it works
+
+Plain-English explanations of each part of Harborlight Assist, written as each part is built.
+Each page covers what the part does, why it's designed that way, where the code is, how it's tested,
+and how to show it in the demo. Together they feed `design-and-evaluation.md` and the demo script.
+
+| Step | Page | Code |
+|---|---|---|
+| 1 | [Parsing: three file formats, one shape](01-parsing.md) | `rag/parsers.py`, `rag/models.py` |
+| 2 | Chunking (next) | `rag/chunker.py` |
+| 3 | Embedding and the vector index | `rag/embedder.py`, `rag/index.py`, `rag/ingest.py` |
+| 4 | Retrieval | `rag/retriever.py` |
+
+Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).
