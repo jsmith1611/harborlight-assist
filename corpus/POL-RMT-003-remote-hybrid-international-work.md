@@ -150,6 +150,29 @@ If you are working from another country without approval, from a non-approved co
 
 Wherever you work, keep your Harbor HR calendar and chat status up to date and be reachable during core collaboration hours, 10:00 to 15:00 US Eastern time. Hybrid employees should be in the office on their set days. Team meetings that need everyone in the room are normally held on core office days.
 
+## Common Questions
+
+**Can I work from my parents' home in Florida for two weeks?**
+Yes, if you are hybrid or onsite and your manager approves. Temporary work from anywhere in the US is allowed for up to 20 business days a year. Florida is not a payroll-registered state, so you can't move there permanently while employed by Harborlight.
+
+**Can I work from Brazil for one week?**
+No. Brazil is not on the approved country list, so working from there isn't allowed for any length of stay.
+
+**I'm going on vacation to Italy. Is that a problem?**
+Vacation is fine anywhere. Italy is not on the approved list, so don't do any work while you are there, including checking work email or joining a meeting.
+
+**I joined two months ago. Can I work from Spain for two weeks?**
+Not yet. Work from abroad is available only after the 90-day introductory period (POL-ONB-007).
+
+**Will Harborlight pay for my flights if I work from abroad?**
+No. Work from abroad is a personal choice, so travel, lodging and coworking costs are not reimbursed (POL-TRV-004).
+
+**What will my working hours be in Japan?**
+You must cover core collaboration hours, 10:00 to 15:00 US Eastern time. In Japan that is around midnight to 5:00 local time, so think carefully about whether the arrangement is workable.
+
+**My exception request for 45 days was declined. What now?**
+You can still make a standard request for up to 30 days, with 10 business days' notice.
+
 ## Related Policies
 
 - POL-ONB-007 Onboarding & Introductory Period: the 90-day introductory period

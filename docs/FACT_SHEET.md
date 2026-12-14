@@ -135,6 +135,15 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 | Christmas Eve | Thu 24 Dec | Thu 23 Dec (observed) |
 | Christmas Day | Fri 25 Dec | Fri 24 Dec (observed) |
 
+
+### Details stated in the doc (keep consistent)
+
+- Floating holidays credited 1 Jan, full days only, usable from day 1. Joining on/after 1 Jul: FT 1, PT 0 in the first year.
+- PT and interns: holiday paid only if it falls on a scheduled workday. US calendar applies when working abroad.
+- Working a holiday (pre-arranged): non-exempt 1.5× plus holiday pay; exempt get a replacement day within 60 days.
+- Office closure (weather etc.) announced by 07:00, not a holiday, doesn't change business-day counts; non-exempt paid for scheduled hours.
+- Doc examples: request Wed 10 Feb 2027 → start Wed 17 Feb = 3 business days (Presidents' Day). PTO 14–18 Jun 2027 = 4 days (Juneteenth).
+
 ---
 
 ## 5. Remote, hybrid & international work — POL-RMT-003
@@ -193,6 +202,16 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 | Internet stipend | **$50/month** for `remote` employees only, paid through payroll |
 | Coworking | Up to $200/month for `remote` employees, with manager approval. Not while working abroad |
 
+
+### Details stated in the doc (keep consistent)
+
+- Finance contact `finance@harborlight.example`. Trip request with purpose, dates, destination, cost. Premium economy judged on a single flight's scheduled time.
+- One checked bag reimbursed. Higher lodging rate only with pre-approval. Rental: economy/compact; decline extra insurance in the US.
+- Per diem **75%** on first and last travel day; full per diem even if a meal is provided. Client entertainment up to **$100 per person** incl. tax and tip, manager approval.
+- Stipend: also covers a second monitor, footrest; one-time for whole employment (no renewal); several purchases allowed up to $500; medical ergonomic = accommodation.
+- Missing-receipt declaration for lost receipts ≥ $25. Trip claims: 30 days from the last day of the trip. Late claims only with director approval. Upgrades: pay the difference yourself.
+- Doc example: 2-night Chicago trip per diem = $187.50.
+
 ---
 
 ## 7. Information security — POL-SEC-005
@@ -230,6 +249,17 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 | Disability | Short-term 60% pay after 7-day wait (up to 12 weeks). Long-term 60% after 90 days |
 | EAP | Free, confidential, 6 counseling sessions per issue per year |
 | Learning budget | **$1,000/year** (FT), see POL-PAY-011 |
+
+
+### Details stated in the doc (keep consistent)
+
+- Dependents: spouse/domestic partner, children (incl. step, adopted, foster) to age 26. Plan documents prevail over the overview.
+- Elections inside the new-hire window apply from the coverage start date (retroactive). Life, disability and EAP start automatically.
+- Open enrollment: elections roll over except HSA contributions (confirm yearly). QLE changes: birth/adoption from the event date; others from the 1st of the month after reporting. COBRA after leaving.
+- **PPO**: deductible $500/$1,000, OOP max $3,000/$6,000, PCP $25, specialist $50, ER $250. **HDHP**: deductible $2,000/$4,000, OOP max $4,000/$8,000, 20% after deductible. Preventive care free on both.
+- HSA employer money paid in equal amounts each payday; $1,500 for any tier with dependents. Dental: preventive 100%, basic 80%, major 50%, $1,500 annual max. Vision: 1 exam/year + glasses/contacts allowance every 12 months.
+- 401(k) from the first payday, pre-tax and/or Roth. Match examples: 2%→2%, 3%→3%, 4%→3.5%, 5%+→4%.
+- STD covers childbirth recovery; sick time/PTO usable in the 7-day wait. EAP: household members, 24h, financial and legal help; Harborlight never learns who uses it.
 
 ---
 
@@ -283,6 +313,17 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 | Military leave | Per USERRA |
 | Notice | **30 days** for planned leave, or as soon as possible when not foreseeable |
 | Accommodations | Requests go to People Ops, confidential, answered within **5 business days** (POL-ESC-012) |
+
+
+### Details stated in the doc (keep consistent)
+
+- Unforeseeable leave: tell People Ops within 2 business days of knowing. FMLA can be intermittent. Medical info stored separately from the personnel file.
+- Parental leave: up to **two blocks** of at least 2 weeks; PT get normal PT pay; STD for childbirth runs alongside with a top-up to 100%. Interns not eligible.
+- Provider certificate may be requested; fitness-to-return note for medical leave over 2 weeks.
+- Bereavement: immediate = spouse/partner, child/stepchild, parent/step-parent, sibling, parent-in-law; extended = grandparent, grandchild, aunt, uncle, niece, nephew, cousin, sibling-in-law. Use within 3 months. Interns included.
+- Jury duty beyond 10 days: unpaid, job protected. Military: pay difference for up to 2 weeks of training a year.
+- During paid leave PTO accrual continues and holidays are paid; during unpaid leave accrual pauses and holidays are unpaid. Give 2 weeks' notice of return date where possible.
+- Doc example: 6-year employee whose partner gives birth 20 Dec → 12 weeks within 12 months (this is E1006).
 
 ---
 

@@ -152,6 +152,29 @@ If your sick time runs out, you can use PTO for illness.
 
 **People Operations**: maintain balances in Harbor HR, answer questions, and handle disputes and exceptions.
 
+## Common Questions
+
+**How do I find out how much PTO I have?**
+Your available balance is shown in Harbor HR. It is your carryover plus PTO credited this year, minus PTO used and minus PTO in pending requests.
+
+**I only have 1.5 days of PTO left, but I want 3 days off. What can I do?**
+PTO can't go below zero, so you can't take 3 days of PTO. You could take 1.5 days of PTO, choose shorter dates, or, once your PTO is used up, ask your manager and People Operations for unpaid personal leave (POL-LOA-009). If you are ill, use sick time instead.
+
+**What happens to my carryover days?**
+Up to 5 days carry over into the new year and expire on 31 March. PTO you take between 1 January and 31 March comes out of your carryover first, so it is used before it expires.
+
+**I just started. When can I take PTO?**
+From your 31st day of employment. Sick time and company holidays apply from your first day.
+
+**Can I take half a day off?**
+Yes. PTO and sick time can be taken in half-day or full-day amounts.
+
+**Do I need a doctor's note for two sick days?**
+No. A doctor's note is only needed if you are out sick for more than 3 consecutive business days.
+
+**Does a holiday in the middle of my vacation count as PTO?**
+No. Company holidays inside your PTO dates are not deducted (POL-HOL-002).
+
 ## Related Policies
 
 - POL-HOL-002 Company Holidays: holiday calendar and floating holidays

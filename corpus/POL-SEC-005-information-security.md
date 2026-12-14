@@ -128,6 +128,26 @@ Harborlight does not retaliate against anyone who reports a security concern in 
 
 Breaking this policy can put customers and colleagues at risk. Depending on how serious and deliberate it is, it may lead to loss of access, retraining, or disciplinary action up to and including termination under the Code of Conduct (POL-COC-010). Honest mistakes that are reported quickly are treated as learning opportunities.
 
+## Common Questions
+
+**Can I check work email on my personal laptop?**
+No. Personal laptops and tablets can't be used for work. Only a personal phone enrolled in MDM can get work email and chat.
+
+**I clicked a link in an email that now looks suspicious. What should I do?**
+Report it to security@harborlight.example straight away, and use the "Report phish" button on the email. You will not be in trouble for reporting a mistake. Reporting quickly limits the damage.
+
+**Can I work on hotel Wi-Fi?**
+Yes, with the VPN on. Public Wi-Fi is allowed only with the VPN.
+
+**Can I use an AI chatbot to help write a customer report?**
+Only tools IT has approved, and never with Confidential or Restricted data in a tool that is not approved. Customer data is Restricted.
+
+**I'm going to a wedding in Russia. Can I bring my laptop?**
+No. Russia is a restricted country. Leave all company devices at home, and don't access Harborlight systems from there, including from your phone.
+
+**My phone with work email was stolen. Who do I tell?**
+IT, within 1 hour of noticing, at it-help@harborlight.example. IT will remove work data from the phone remotely.
+
 ## Related Policies
 
 - POL-EQP-008 Equipment & Devices: laptops, peripherals and replacements

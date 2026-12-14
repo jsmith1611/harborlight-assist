@@ -1,0 +1,2 @@
+# Generated PDFs must never have line endings converted
+*.pdf binary
