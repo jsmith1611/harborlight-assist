@@ -8,7 +8,7 @@ and how to show it in the demo. Together they feed `design-and-evaluation.md` an
 |---|---|---|
 | 1 | [Parsing: three file formats, one shape](01-parsing.md) | `rag/parsers.py`, `rag/models.py` |
 | 2 | [Chunking: sections into retrieval-sized pieces](02-chunking.md) | `rag/chunker.py`, `rag/tokens.py` |
-| 3 | Embedding and the vector index (next) | `rag/embedder.py`, `rag/index.py`, `rag/ingest.py` |
-| 4 | Retrieval | `rag/retriever.py` |
+| 3 | [Embedding and the vector index](03-embedding-and-index.md) | `rag/embedder.py`, `rag/index.py`, `rag/ingest.py` |
+| 4 | Retrieval (next) | `rag/retriever.py` |
 
 Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).
