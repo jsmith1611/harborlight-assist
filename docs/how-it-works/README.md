@@ -10,5 +10,6 @@ and how to show it in the demo. Together they feed `design-and-evaluation.md` an
 | 2 | [Chunking: sections into retrieval-sized pieces](02-chunking.md) | `rag/chunker.py`, `rag/tokens.py` |
 | 3 | [Embedding and the vector index](03-embedding-and-index.md) | `rag/embedder.py`, `rag/index.py`, `rag/ingest.py` |
 | 4 | [Retrieval: from a question to cited policy text](04-retrieval.md) | `rag/retriever.py` |
+| 5 | [The MCP server: HR tools the agent discovers and calls](05-mcp-server.md) (in progress) | `mcp_server/` |
 
 Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).

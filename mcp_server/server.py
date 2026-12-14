@@ -1,0 +1,125 @@
+"""Harborlight HR MCP server (R-5).
+
+    python -m mcp_server.server          # speaks MCP over stdin/stdout
+
+The agent never imports this module. Its MCP client starts it as a subprocess, discovers the
+tools with list_tools, and calls them by name (R-5.1). To the agent, these are just tools with
+JSON schemas.
+
+This file only *registers* tools: names, argument types, descriptions. The logic is in the
+*_tools.py modules. A tool's docstring becomes the description the LLM reads to decide when to
+use it, and the argument descriptions and limits become its JSON schema, so they are written
+for the LLM.
+
+Rules for every tool:
+- returns a pydantic model (so clients get a JSON output schema too) with an `error` field
+- never raises: an unexpected exception becomes an INTERNAL_ERROR result, and the traceback
+  goes to the server log (R-5.3)
+- logs to stderr, never stdout: stdout carries the MCP protocol itself
+"""
+
+from __future__ import annotations
+
+import functools
+import inspect
+import logging
+import sys
+import time
+from typing import Annotated, get_type_hints
+
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+from pydantic import Field
+
+from mcp_server.errors import ErrorCode
+from mcp_server.policy_tools import Category, PolicyTools, SearchResult, SectionResult
+
+logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="[mcp-server] %(message)s")
+log = logging.getLogger("mcp_server")
+
+server = MCPServer(
+    "harborlight-hr",
+    version="0.1.0",
+    instructions=(
+        "Tools for Harborlight Analytics HR questions: search and read the 12 HR policies, "
+        "and look up mock employee data. Cite policy text with the citation field returned."
+    ),
+)
+policies = PolicyTools()
+
+READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
+
+
+def tool(annotations: ToolAnnotations):
+    """Register a function as an MCP tool, with a clean description and the never-raise rule."""
+
+    def register(fn):
+        # get_type_hints, not __annotations__: with `from __future__ import annotations` the
+        # latter holds the string "SearchResult", not the class.
+        result_type = get_type_hints(fn)["return"]
+
+        @functools.wraps(fn)  # keeps the signature, so the SDK still builds the right schema
+        def safe(*args, **kwargs):
+            start = time.perf_counter()
+            try:
+                result = fn(*args, **kwargs)
+            except Exception:
+                log.exception("%s failed", fn.__name__)
+                result = result_type.failed(ErrorCode.INTERNAL_ERROR, "Unexpected server error.")
+            ms = (time.perf_counter() - start) * 1000
+            outcome = result.error.code if result.error else "ok"
+            log.info("%s(%s) -> %s in %.0f ms", fn.__name__, kwargs, outcome, ms)
+            return result
+
+        description = inspect.cleandoc(fn.__doc__)
+        return server.tool(description=description, annotations=annotations)(safe)
+
+    return register
+
+
+@tool(READ_ONLY)
+def search_policy_documents(
+    query: Annotated[
+        str,
+        Field(
+            min_length=3,
+            description="What to look for, as a standalone question or phrase, e.g. "
+            "'PTO carryover limit' or 'working from Portugal for six weeks'.",
+        ),
+    ],
+    k: Annotated[int, Field(ge=1, le=10, description="How many passages to return.")] = 5,
+    category: Annotated[
+        Category | None,
+        Field(description="Only search one policy area. Leave empty when unsure."),
+    ] = None,
+) -> SearchResult:
+    """Search Harborlight's 12 HR policies and return the most relevant passages, best first.
+
+    Use this for any question about HR policy. Each result has a citation such as
+    "[POL-PTO-001 §Accrual › Carryover]" to put in the answer. An empty result list means no
+    policy covers the question: do not answer from general knowledge.
+    """
+    return policies.search(query, k, category)
+
+
+@tool(READ_ONLY)
+def get_policy_section(
+    doc_id: Annotated[str, Field(description="Policy ID, e.g. 'POL-RMT-003'.")],
+    section: Annotated[
+        str | None,
+        Field(
+            description="Section heading or heading path, e.g. 'Carryover' or "
+            "'International Remote Work'. Leave empty to get the policy's outline."
+        ),
+    ] = None,
+) -> SectionResult:
+    """Read a policy section in full, including its subsections, with the policy's metadata.
+
+    Use after search_policy_documents when a passage is only part of a rule, or to read a
+    whole topic. Without a section, returns the list of sections (the outline).
+    """
+    return policies.get_section(doc_id, section)
+
+
+if __name__ == "__main__":
+    server.run("stdio")
