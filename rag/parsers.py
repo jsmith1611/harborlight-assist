@@ -241,15 +241,32 @@ def parse_html(path: Path) -> Document:
 
 
 # --- PDF -----------------------------------------------------------------------------------
-def _join_run(previous: str, text: str, new_line: bool) -> str:
-    """Append a PDF text run: a new line if it moved down the page, otherwise the same line.
-    On the same line, add a space between runs (separate table cells, a bullet and its item)
-    unless there is one already or the run starts with punctuation ("anything" + ". Submit")."""
-    if new_line:
+def _join_run(previous: str, text: str, step: str) -> str:
+    """Append a PDF text run to the text so far.
+
+    step is "same" (same line: a bullet and its item, or the next table cell), "wrap" (the next
+    visual line of the same paragraph) or "new" (a new paragraph, list item or table row).
+    On the same line or a wrap, add a space unless there is one already or the run starts with
+    punctuation ("anything" + ". Submit")."""
+    if step == "new":
         return previous + "\n" + text
     if previous.endswith((" ", "\n")) or text.startswith((" ", ".", ",", ";", ":", ")")):
         return previous + text
     return previous + " " + text
+
+
+# A run that starts a list item: a bullet glyph, or a number like "1." / "12."
+_LIST_MARKER = re.compile(r"^\s*(?:[•\-–]|\d+\.)(?:\s|$)")
+
+
+def _line_spacing(runs: list[tuple[float, float, str]], body: float) -> float:
+    """The most common drop between consecutive body-text lines: the distance from one
+    wrapped line to the next inside a paragraph (paragraph breaks add extra space)."""
+    drops = Counter()
+    for (s1, y1, _), (s2, y2, _) in zip(runs, runs[1:], strict=False):
+        if s1 == s2 == body and y1 - y2 > 3:
+            drops[round(y1 - y2, 1)] += 1
+    return drops.most_common(1)[0][0] if drops else 0.0
 
 
 def parse_pdf(path: Path) -> Document:
@@ -260,6 +277,11 @@ def parse_pdf(path: Path) -> Document:
       then H3
     - text clearly smaller than body text (under 85% of it) is page chrome, such as running
       headers, footers and page numbers, and is dropped
+    - a PDF has no paragraphs either, only lines placed on the page. A line exactly one
+      line-spacing below the previous one continues the same paragraph (the text wrapped), so
+      it is joined with a space. A bigger gap, a list marker or a new page starts a new line.
+      Without this, each visual line would be a separate "line", and the chunker, which
+      never cuts inside a line, could cut mid-sentence.
 
     Limitation: table cells come out as separate runs of text, so PDF tables lose their
     row/column structure (Markdown and HTML tables keep it).
@@ -277,7 +299,9 @@ def parse_pdf(path: Path) -> Document:
         # would put every cell of a table on the "same line".
         if text.strip():
             y = cm[5] + tm[5] * cm[3]
-            runs.append((round(font_size * tm[0], 1), round(y, 1), text))
+            # pypdf ends a wrapped line's run with "\n"; whether it is really a new line is
+            # decided below from the positions, so the run's own line break is dropped here.
+            runs.append((round(font_size * tm[0], 1), round(y, 1), text.rstrip("\n")))
 
     for page in reader.pages:
         page.extract_text(visitor_text=visit)
@@ -288,6 +312,8 @@ def parse_pdf(path: Path) -> Document:
     body = chars.most_common(1)[0][0]
     heading_sizes = sorted((s for s in chars if s > body * 1.05), reverse=True)[:3]
     level_of = {size: level for level, size in enumerate(heading_sizes, start=1)}
+
+    spacing = _line_spacing(runs, body)
 
     blocks: list[Block] = []
     last_y = None
@@ -301,9 +327,14 @@ def parse_pdf(path: Path) -> Document:
             else:
                 blocks.append(("heading", level, text))
         elif blocks and blocks[-1][0] == "text":
-            # within 3pt = same line (a bullet glyph sits slightly off its item's baseline)
-            new_line = last_y is None or abs(y - last_y) > 3
-            blocks[-1] = ("text", _join_run(blocks[-1][1], text, new_line))
+            drop = 0.0 if last_y is None else last_y - y  # moving down the page is positive
+            if abs(drop) <= 3:  # a bullet glyph sits slightly off its item's baseline
+                step = "same"
+            elif 3 < drop <= spacing * 1.2 and not _LIST_MARKER.match(text):
+                step = "wrap"
+            else:  # paragraph gap, list item, table row, or the top of the next page
+                step = "new"
+            blocks[-1] = ("text", _join_run(blocks[-1][1], text, step))
         else:
             blocks.append(("text", text))
         last_y = y

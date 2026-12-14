@@ -78,8 +78,17 @@ Two details we found by testing:
 - **Positions.** A text run's position on the page is its *text matrix* moved by the page's
   *current transform*. reportlab places table cells and bullets by changing the transform, so we
   combine both. Otherwise every cell of a table looks like it's on the same line.
-- **Same line or new line.** Runs within 3pt vertically are joined on one line. This keeps a bullet
-  glyph, which sits slightly off its text's baseline, together with its item.
+- **Same line, wrapped line or new line.** Runs within 3pt vertically are on the same line. This
+  keeps a bullet glyph, which sits slightly off its text's baseline, together with its item. A PDF
+  has no paragraphs either, only visual lines, so the reader measures the usual line spacing (13.5pt
+  in our PDFs). A line exactly one spacing lower is the same paragraph wrapping, and it is joined
+  with a space. A bigger gap (paragraphs are 19.5pt apart), a list marker or a new page starts a
+  new line.
+
+  *Found in step 4:* at first every visual line became its own line, so sentences were broken
+  ("…for at⏎least 6 months…"). That matters because the chunker never cuts *inside* a line. With
+  visual lines, it could have cut mid-sentence. After the fix, every paragraph and list item of
+  the PDFs' Markdown sources comes out whole, and a test checks this.
 
 **Known limitation:** PDF tables lose their header-to-cell pairing. A row comes out as
 `Within the US $250 a night` rather than `Destination: Within the US; Nightly limit: $250 a night`.
@@ -109,11 +118,13 @@ Each row still stays on its own line, so it reads fine. Markdown and HTML tables
 
 ## How we know it works
 
-`pytest tests/test_parsers.py` (14 tests) checks that:
+`pytest tests/test_parsers.py` (16 tests) checks that:
 - all 12 docs parse, with full metadata, in the expected mix of formats (8 Markdown, 2 HTML, 2 PDF)
 - every doc's first section is "Purpose and Scope", so the title block was dropped
 - none of 10 boilerplate strings (cookie banner, footer, page numbers, ...) survive
 - **each PDF has exactly the same heading structure as its Markdown source**, with word counts within 5%
+- **every paragraph and list item of each PDF's Markdown source comes out of the PDF as one whole
+  line** (not broken at the PDF's visual line wraps)
 - tables, lists and FAQ entries come out in the readable forms above
 - the sections that compliance rules and the demo cite (e.g. "International Remote Work") exist
 - unknown file types and missing metadata are rejected

@@ -1,5 +1,6 @@
 """Parser tests: every format yields clean, correctly structured Documents."""
 
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -76,6 +77,26 @@ def test_pdf_structure_matches_its_markdown_source(stem):
     src = parse_markdown(REPO_ROOT / "docs" / "pdf_src" / f"{stem}.md")
     assert [s.heading_path for s in pdf.sections] == [s.heading_path for s in src.sections]
     assert abs(pdf.word_count - src.word_count) / src.word_count < 0.05
+
+
+@pytest.mark.parametrize("stem", ["POL-TRV-004-travel-expenses", "POL-LOA-009-leaves-of-absence"])
+def test_pdf_paragraphs_are_not_split_at_visual_line_wraps(stem):
+    """Every paragraph and list item of the source comes out of the PDF as one whole line.
+
+    Skipped: table rows (they contain "; ", and PDF tables lose their structure, a known
+    limitation). List numbers are ignored: the PDF shows "1" where Markdown has "1."."""
+
+    def lines(doc):
+        return {
+            re.sub(r"^\d+\.? ", "", line)
+            for s in doc.sections
+            for line in s.text.split("\n")
+            if line and "; " not in line
+        }
+
+    pdf = parse_file(CORPUS / f"{stem}.pdf")
+    src = parse_markdown(REPO_ROOT / "docs" / "pdf_src" / f"{stem}.md")
+    assert lines(src) <= lines(pdf), sorted(lines(src) - lines(pdf))[:3]
 
 
 def test_tables_become_readable_rows(docs):
