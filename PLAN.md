@@ -6,6 +6,9 @@ and each phase is merged into `main` through a PR.
 
 Estimated effort: ~25–35 focused hours with AI coding assistance.
 
+**Due: Sunday 10 January 2027.** Work started Monday 14 December 2026. The target dates below leave
+Sat 9 – Sun 10 Jan as buffer.
+
 ---
 
 ## Target repo layout
@@ -16,7 +19,8 @@ Estimated effort: ~25–35 focused hours with AI coding assistance.
 ├── agent/                  # orchestrator, prompts, guardrails, trace, mcp_client.py, llm.py
 ├── mcp_server/             # MCPServer (ex-FastMCP) + tools ("mcp/ or equivalent")
 ├── rag/                    # parsers, chunker, embedder, index (Chroma), retriever, ingest CLI
-├── corpus/                 # 12 policy docs (.md / .html / .pdf)
+├── corpus/                 # 12 policy docs (.md / .html / .pdf), indexed
+├── docs/                   # FACT_SHEET.md (source of truth, not indexed)
 ├── mock_data/              # synthetic employees, PTO, benefits, offices, holidays, tickets
 ├── evaluation/             # eval_set.jsonl, run_eval.py, judge prompt, results/
 ├── tests/                  # pytest: unit, MCP, app startup, agent (fake LLM)
@@ -34,17 +38,18 @@ Estimated effort: ~25–35 focused hours with AI coding assistance.
 
 ## Phase 0 — Setup (½ day) · R-1
 - [x] Write the spec and plan, initialize the git repo, create the private GitHub repo
-- [ ] Install **Python 3.12** (the only interpreter on this machine is 3.14, which some wheels don't support yet): `winget install Python.Python.3.12`
-- [ ] `py -3.12 -m venv .venv`, add `requirements.txt` (fastapi, uvicorn, mcp, openai, chromadb, fastembed, pypdf, beautifulsoup4, markdown-it-py, pydantic, python-dotenv, httpx) and `requirements-dev.txt` (pytest, pytest-asyncio, ruff, reportlab)
-- [ ] `.env.example`, `.gitignore`, `pyproject.toml` (ruff + pytest config), `Makefile`/`scripts/` shortcuts
-- [ ] Get a free **Groq** API key (fallback: OpenRouter free models). Check that tool calling works with a 10-line script
-- [ ] Start `ai-tooling.md` notes (keep adding to it in every phase)
+- [x] Install **Python 3.12** (the only interpreter on this machine is 3.14, which some wheels don't support yet): `winget install Python.Python.3.12`
+- [x] `py -3.12 -m venv .venv`, add `requirements.txt` (fastapi, uvicorn, mcp, openai, chromadb, fastembed, pypdf, beautifulsoup4, markdown-it-py, pydantic, python-dotenv, httpx) and `requirements-dev.txt` (pytest, pytest-asyncio, ruff, reportlab)
+- [x] `.env.example`, `.gitignore`, `pyproject.toml` (ruff + pytest config)
+- [ ] `Makefile`/`scripts/` shortcuts (moved to when `ingest`/`run`/`eval` exist)
+- [x] Get a free **Groq** API key (fallback: OpenRouter free models). Check that tool calling works with a 10-line script
+- [x] Start `ai-tooling.md` notes (keep adding to it in every phase)
 
 ## Phase 1 — Corpus & mock data (1 day) · R-2.1–2.3, §4
-- [ ] Choose the company facts first in a "fact sheet" (PTO accrual tiers, notice periods, remote-abroad limit of 30 days, expense caps, etc.) so all 12 docs stay consistent and the gold answers can be checked
-- [ ] Write 12 policy docs (~1,500–2,000 words each) with `doc_id` front-matter and cross-references. At least 2 HTML and at least 2 PDF (`scripts/build_pdfs.py` with reportlab from markdown)
-- [ ] Write the mock data files with deliberate edge-case personas (contractor, low PTO, probation, non-approved country)
-- [ ] Review: no real people or companies, every file marked synthetic
+- [x] Choose the company facts first in a "fact sheet" (`docs/FACT_SHEET.md`) (PTO accrual tiers, notice periods, remote-abroad limit of 30 days, expense caps, etc.) so all 12 docs stay consistent and the gold answers can be checked
+- [x] Write 12 policy docs (~1,500–2,000 words each) with `doc_id` front-matter and cross-references. At least 2 HTML and at least 2 PDF (`scripts/build_pdfs.py` with reportlab from markdown)
+- [x] Write the mock data files with deliberate edge-case personas (contractor, low PTO, probation, non-approved country)
+- [x] Review: no real people or companies, every file marked synthetic (checked 2026-12-14: markers in every file, only `harborlight.example` addresses and a 555 number, web search found no real "Harborlight Analytics")
 
 ## Phase 2 — RAG pipeline (1–1.5 days) · R-2.4–2.8, R-3.1–3.4
 - [ ] Parsers: `md`, `html` (BeautifulSoup), `pdf` (pypdf) → `Document{doc_id, title, sections[]}`
@@ -112,15 +117,15 @@ Script (~9 min):
 ---
 
 ## Milestones
-| # | Milestone | Done when |
-|---|---|---|
-| M1 | Data ready | Corpus and mock data committed, fact sheet consistent |
-| M2 | RAG works locally | `ingest` + retrieval tests pass |
-| M3 | MCP works | Inspector shows 8 tools, MCP tests pass |
-| M4 | Agent end-to-end locally | Demo A and B succeed in the UI |
-| M5 | Deployed | Render URL live, CI gated deploy green |
-| M6 | Evaluated | Results and ablations in docs |
-| M7 | Submitted | Docs complete, grader added, video uploaded |
+| # | Milestone | Target | Done when |
+|---|---|---|---|
+| M1 | Data ready | Fri 18 Dec | Corpus and mock data committed, fact sheet consistent |
+| M2 | RAG works locally | Mon 21 Dec | `ingest` + retrieval tests pass |
+| M3 | MCP works | Wed 23 Dec | Inspector shows 8 tools, MCP tests pass |
+| M4 | Agent end-to-end locally | Wed 30 Dec | Demo A and B succeed in the UI |
+| M5 | Deployed | Sat 2 Jan | Render URL live, CI gated deploy green |
+| M6 | Evaluated | Tue 5 Jan | Results and ablations in docs |
+| M7 | Submitted | Fri 8 Jan (docs Thu 7, video Fri 8) | Docs complete, grader added, video uploaded |
 
 ## Risks & mitigations
 | Risk | Mitigation |

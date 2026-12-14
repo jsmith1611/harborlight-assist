@@ -1,0 +1,68 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic data for a course project. Harborlight Analytics and these people are fictional.",
+  "offices": [
+    {
+      "office_id": "PWM",
+      "name": "Portland HQ",
+      "city": "Portland",
+      "state": "ME",
+      "country": "US",
+      "timezone": "America/New_York",
+      "holiday_calendar": "US"
+    },
+    {
+      "office_id": "AUS",
+      "name": "Austin Office",
+      "city": "Austin",
+      "state": "TX",
+      "country": "US",
+      "timezone": "America/Chicago",
+      "holiday_calendar": "US"
+    }
+  ],
+  "payroll_registered_states": [
+    "ME",
+    "MA",
+    "NH",
+    "NY",
+    "TX",
+    "CO",
+    "WA",
+    "CA",
+    "IL",
+    "NC"
+  ],
+  "work_abroad": {
+    "approved_countries": {
+      "CA": "Canada",
+      "MX": "Mexico",
+      "GB": "United Kingdom",
+      "IE": "Ireland",
+      "PT": "Portugal",
+      "ES": "Spain",
+      "FR": "France",
+      "DE": "Germany",
+      "NL": "Netherlands",
+      "JP": "Japan",
+      "AU": "Australia",
+      "NZ": "New Zealand"
+    },
+    "restricted_countries": {
+      "CU": "Cuba",
+      "IR": "Iran",
+      "KP": "North Korea",
+      "RU": "Russia",
+      "SY": "Syria",
+      "BY": "Belarus"
+    },
+    "standard_limit_days_rolling_12m": 30,
+    "exception_max_days_rolling_12m": 90,
+    "notice_business_days": {
+      "standard": 10,
+      "exception": 15
+    },
+    "it_registration_business_days": 5
+  },
+  "core_hours": "10:00-15:00 America/New_York"
+}
