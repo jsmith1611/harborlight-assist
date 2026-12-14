@@ -397,26 +397,26 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 
 ## 15. Compliance rules (for `check_policy_compliance`)
 
-Each rule in code links to one doc section. Rule IDs are stable. Tests and eval items cite them.
+Each rule in code links to one doc section (the exact heading path, checked by a test). Rule IDs are stable. Tests and eval items cite them. Code: `mcp_server/compliance.py`.
 
 | Rule ID | `request_type` | Check | Source |
 |---|---|---|---|
-| PTO-R1 | pto | Employment type has PTO (not contractor) | POL-PTO-001 §Accrual |
-| PTO-R2 | pto | Employed 31+ days on the start date | POL-PTO-001 §Accrual |
-| PTO-R3 | pto | Available balance ≥ requested business days (holidays excluded) | POL-PTO-001 §Accrual, §Requesting PTO |
-| PTO-R4 | pto | Notice ≥ 3 / 10 / 20 business days by length | POL-PTO-001 §Requesting PTO |
-| PTO-R5 | pto | More than 10 days → department-head approval required | POL-PTO-001 §Requesting PTO |
-| RMT-R1 | remote_work | Introductory period complete on the start date | POL-RMT-003 §Work arrangements, POL-ONB-007 |
-| RMT-R2 | remote_work | Employment type FT or PT (intern: not abroad, contractor: not covered) | POL-RMT-003 §Work arrangements |
-| RMT-R3 | remote_work | Country approved and not restricted | POL-RMT-003 §International Remote Work |
-| RMT-R4 | remote_work | Days abroad in rolling 12 months (incl. this trip) ≤ 30, else exception + Tax review | POL-RMT-003 §International Remote Work |
-| RMT-R5 | remote_work | Total ≤ 90 days (hard limit) | POL-RMT-003 §International Remote Work |
-| RMT-R6 | remote_work | Notice ≥ 10 business days (≥ 15 if exception) | POL-RMT-003 §International Remote Work |
-| RMT-R7 | remote_work | Advisory: register trip with IT ≥ 5 business days before | POL-SEC-005 §Travel |
-| EXP-R1 | expense | Submitted within 30 days of the expense | POL-TRV-004 §Submission |
-| EXP-R2 | expense | Receipt attached if amount ≥ $25 | POL-TRV-004 §Receipts |
-| EXP-R3 | expense | Within the cap for its category (lodging, meals) | POL-TRV-004 §Lodging, §Meals |
-| EXP-R4 | expense | Home-office stipend: remote/hybrid, intro period done, not used before, shipped to US home address, ≤ $500 | POL-TRV-004 §Home-office stipend |
+| PTO-R1 | pto | Employment type has PTO (not contractor) | POL-PTO-001 §Purpose and Scope |
+| PTO-R2 | pto | Employed 31+ days on the start date | POL-PTO-001 §Accrual › When accrual starts |
+| PTO-R3 | pto | Available balance ≥ requested business days (holidays excluded) | POL-PTO-001 §Requesting PTO › Your available balance |
+| PTO-R4 | pto | Notice ≥ 3 / 10 / 20 business days by length | POL-PTO-001 §Requesting PTO › Notice and approval |
+| PTO-R5 | pto | More than 10 days → department-head approval required | POL-PTO-001 §Requesting PTO › Notice and approval |
+| RMT-R1 | remote_work | Introductory period complete on the start date | POL-RMT-003 §Work Arrangements › Eligibility |
+| RMT-R2 | remote_work | Employment type FT or PT (intern: not abroad, contractor: not covered) | POL-RMT-003 §International Remote Work › Who can work from abroad |
+| RMT-R3 | remote_work | Country approved and not restricted | POL-RMT-003 §International Remote Work › Approved countries |
+| RMT-R4 | remote_work | Days abroad in rolling 12 months (incl. this trip) ≤ 30, else exception + Tax review | POL-RMT-003 §International Remote Work › How long you can work abroad |
+| RMT-R5 | remote_work | Total ≤ 90 days (hard limit) | POL-RMT-003 §International Remote Work › Exceptions for stays of 31 to 90 days |
+| RMT-R6 | remote_work | Notice ≥ 10 business days (≥ 15 if exception) | POL-RMT-003 §International Remote Work › How long you can work abroad |
+| RMT-R7 | remote_work | Advisory: register trip with IT ≥ 5 business days before | POL-SEC-005 §Travel › Registering international travel |
+| EXP-R1 | expense | Submitted within 30 days of the expense | POL-TRV-004 §Claiming Expenses › Submission |
+| EXP-R2 | expense | Receipt attached if amount ≥ $25 | POL-TRV-004 §Claiming Expenses › Receipts |
+| EXP-R3 | expense | Within the cap for its category (lodging, meals) | POL-TRV-004 §Business Travel › Lodging, › Meals |
+| EXP-R4 | expense | Home-office stipend: remote/hybrid, intro period done, not used before, shipped to US home address, ≤ $500 | POL-TRV-004 §Remote and Hybrid Stipends › Home-Office Stipend |
 
 ---
 

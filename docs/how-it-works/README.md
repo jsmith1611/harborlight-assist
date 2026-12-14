@@ -11,5 +11,6 @@ and how to show it in the demo. Together they feed `design-and-evaluation.md` an
 | 3 | [Embedding and the vector index](03-embedding-and-index.md) | `rag/embedder.py`, `rag/index.py`, `rag/ingest.py` |
 | 4 | [Retrieval: from a question to cited policy text](04-retrieval.md) | `rag/retriever.py` |
 | 5 | [The MCP server: HR tools the agent discovers and calls](05-mcp-server.md) (in progress) | `mcp_server/` |
+| 6 | [The compliance rule engine: policy checks computed in code](06-compliance-rules.md) | `mcp_server/compliance.py`, `mcp_server/business_days.py` |
 
 Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).

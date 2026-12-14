@@ -12,15 +12,15 @@ Code: [`mcp_server/server.py`](../../mcp_server/server.py) (registers the tools)
 [`tests/test_employee_tools.py`](../../tests/test_employee_tools.py),
 [`tests/test_mcp_server.py`](../../tests/test_mcp_server.py)
 
-*This page grows as Phase 3 adds tools. So far: five of the eight.*
+*This page grows as Phase 3 adds tools. So far: six of the eight.*
 
 | Tool | Status |
 |---|---|
 | `search_policy_documents` | ✅ |
 | `get_policy_section` | ✅ |
 | `lookup_employee_profile`, `check_pto_balance`, `lookup_benefits_status` | ✅ |
-| `check_policy_compliance` | next |
-| `draft_hr_email`, `create_mock_hr_ticket` | later in Phase 3 |
+| `check_policy_compliance` | ✅ explained in [06-compliance-rules.md](06-compliance-rules.md) |
+| `draft_hr_email`, `create_mock_hr_ticket` | next |
 
 ## What MCP is, in one paragraph
 
@@ -164,7 +164,7 @@ now uses `typing.get_type_hints`.
   medical, a life event with its deadline; ID normalization; bad and unknown IDs in every tool;
   not-found messages don't reveal IDs; every policy reference resolves.
 - `tests/test_mcp_server.py` (2 tests): **starts the real server over stdio**, discovers exactly
-  the expected tools (now five), checks the schemas, output schema and read-only hint, makes a
+  the expected tools (now six), runs Demo A's compliance check,, checks the schemas, output schema and read-only hint, makes a
   real search and an employee lookup, gets
   a domain error as data, has a schema-breaking call rejected while the session survives, and proves
   the never-raise rule.

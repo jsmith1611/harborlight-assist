@@ -21,6 +21,7 @@ EXPECTED_TOOLS = {
     "lookup_employee_profile",
     "check_pto_balance",
     "lookup_benefits_status",
+    "check_policy_compliance",
 }
 
 
@@ -64,6 +65,19 @@ async def test_tools_are_discovered_and_called_over_stdio(params):
         assert result.structured_content["employee"]["name"] == "Evelyn Marsh"
         result = await client.call_tool("check_pto_balance", {"employee_id": "E9999"})
         assert result.structured_content["error"]["code"] == "EMPLOYEE_NOT_FOUND"
+
+        # Demo A over the protocol: dates go in and come back as JSON strings.
+        result = await client.call_tool(
+            "check_policy_compliance",
+            {
+                "employee_id": "E1004",
+                "request_type": "remote_work",
+                "details": {"start_date": "2027-02-01", "end_date": "2027-03-14", "country": "PT"},
+            },
+        )
+        content = result.structured_content
+        assert content["outcome"] == "needs_exception"
+        assert {d["by"] for d in content["deadlines"]} == {"2027-01-07", "2027-01-22"}
 
 
 async def test_an_unexpected_exception_becomes_internal_error(monkeypatch):

@@ -31,6 +31,12 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from mcp_server.compliance import (
+    ComplianceChecker,
+    ComplianceResult,
+    RequestDetails,
+    RequestType,
+)
 from mcp_server.employee_tools import BenefitsResult, EmployeeTools, ProfileResult, PtoResult
 from mcp_server.errors import ErrorCode
 from mcp_server.policy_tools import Category, PolicyTools, SearchResult, SectionResult
@@ -49,6 +55,7 @@ server = MCPServer(
 )
 policies = PolicyTools()
 employees = EmployeeTools()
+compliance = ComplianceChecker(employees)
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 
@@ -158,6 +165,35 @@ def lookup_benefits_status(employee_id: EmployeeId) -> BenefitsResult:
     window, and any qualifying life event with its change deadline.
     """
     return employees.benefits_status(employee_id)
+
+
+@tool(READ_ONLY)
+def check_policy_compliance(
+    employee_id: EmployeeId,
+    request_type: Annotated[
+        RequestType,
+        Field(
+            description="pto: time off. remote_work: working from another country (or US "
+            "location). expense: an expense claim or the home-office stipend."
+        ),
+    ],
+    details: Annotated[
+        RequestDetails,
+        Field(
+            description="pto: start_date, end_date. remote_work: start_date, end_date, "
+            "country. expense: expense_type, amount_usd, expense_date (plus international "
+            "for lodging/meals, shipped_to_us_home for the stipend)."
+        ),
+    ],
+) -> ComplianceResult:
+    """Check a request against Harborlight policy rules, computed in code: business-day notice
+    (company holidays excluded), PTO balance, days abroad in a rolling 12 months, expense caps.
+
+    Returns outcome (allowed, needs_exception, not_allowed), each rule's result with its policy
+    citation, approvals required, deadlines and alternatives. Use these numbers and dates as
+    given: do not recompute them. Dates are YYYY-MM-DD; "today" is the reference date.
+    """
+    return compliance.check(employee_id, request_type, details)
 
 
 if __name__ == "__main__":

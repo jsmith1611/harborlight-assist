@@ -60,7 +60,7 @@ Sat 9 – Sun 10 Jan as buffer.
 
 ## Phase 3 — MCP server (1 day) · R-5
 - [ ] `MCPServer` (mcp 2.x) in `mcp_server/server.py` with the 8 tools, pydantic input models and structured errors
-- [ ] `check_policy_compliance` rule engine: each rule links to a doc_id and section
+- [x] `check_policy_compliance` rule engine: each rule links to a doc_id and section (16 rules, both demo outcomes match the fact sheet)
 - [ ] Confirmation-token flow for `create_mock_hr_ticket`. Writes only to `runtime/`
 - [ ] Test with **MCP Inspector** (`npx @modelcontextprotocol/inspector`) and save screenshots for the docs
 - [ ] pytest: stdio discovery lists 8 tools, a tool call on E1001, error cases (unknown employee, missing confirm)
