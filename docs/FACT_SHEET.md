@@ -101,7 +101,16 @@ Formats: 8 Markdown, 2 HTML (HOL, BEN), 2 PDF (TRV, LOA), meeting R-2.2.
 
 - **8 days/year** for FT (prorated for PT), front-loaded on 1 January (hire year: prorated by month).
 - Separate from PTO. No carryover, no payout. No notice needed. Tell the manager before the start of the workday.
-- A doctor's note is needed only after **3 consecutive** sick days. More than 5 → see POL-LOA-009.
+- A doctor's note is needed only for **more than 3 consecutive** business days. More than 5 → see POL-LOA-009.
+- Hire year: 8 × (months left in the year, including the start month) / 12. Uses: own illness, appointments,
+  family care, domestic-violence safe time. If sick time runs out, PTO can be used.
+
+### Details stated in POL-PTO-001 (keep consistent)
+
+- PTO and sick time in **half-day** or full-day amounts. Pending requests reduce the available balance at once.
+- Tier change mid-month: higher rate from the **next** monthly credit. Credits missed while at the cap are not made up.
+- Balance above 5 days on 31 December is **forfeited**.
+- Manager silent after 2 business days → contact the department head or People Ops.
 
 ---
 
@@ -143,8 +152,11 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 - Remote/hybrid arrangements need manager approval in Harbor HR. Fully remote also needs People Ops approval.
 - Moving to another state: request **30 calendar days** ahead. Only payroll-registered states are allowed.
 - **Temporary domestic remote work** (anywhere in the US for hybrid/onsite staff): up to **20 business days a year**, manager approval.
+  Remote employees can work anywhere in the US for short periods.
+- New hires work onsite during the introductory period unless the offer letter says the role is remote from the start.
+  Some roles are onsite-only (stated in the posting or offer).
 
-### Working from another country ("work from abroad")
+### International Remote Work ("work from abroad")
 
 | Rule | Value |
 |---|---|
@@ -159,6 +171,9 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 | Hours | Core collaboration hours 10:00–15:00 US Eastern must be covered |
 | Costs | Personal choice: travel, lodging, visas and coworking are **not** reimbursed (POL-TRV-004) |
 | Restricted countries | Cuba, Iran, North Korea, Russia, Syria, Belarus: no work and no company devices (POL-SEC-005) |
+| Counting | Calendar days incl. weekends and travel days, in the rolling 12 months up to the last day of the stay. **Vacation abroad with no work at all does not count**; any work that day (email, a meeting) does |
+| Exception outcome | May be declined or approved for fewer days. Don't book travel until approved |
+| Unapproved stay | Tell manager + People Ops straight away. Company pays no foreign taxes/penalties. May lead to discipline (POL-COC-010) |
 
 ---
 
@@ -190,6 +205,10 @@ observed on 24 December, Christmas Eve is observed on the business day before.
 - **International travel**: register with IT at least **5 business days** before leaving. No company devices to restricted countries (§5).
 - Phishing: report with the "Report phish" button. Security training within **7 days** of hire, then yearly.
 - Security incidents go to `security@harborlight.example`. Incidents involving employee misconduct go through POL-ESC-012.
+- MFA via authenticator app or hardware key, **no SMS**. Security updates can't be delayed more than **3 days**. Personal laptops/tablets never used for work.
+- Least-privilege access. Quarterly access reviews for Confidential/Restricted systems. Access removed within 5 business days of a role change and on the last working day.
+- Device inspected or taken at a border: report within 1 hour of getting it back. Restricted data access only after security training.
+- No Confidential or Restricted data in AI tools IT hasn't approved. Phishing simulations during the year; reporting a mistake is never punished.
 
 ---
 
@@ -310,10 +329,10 @@ Each rule in code links to one doc section. Rule IDs are stable. Tests and eval 
 | PTO-R5 | pto | More than 10 days → department-head approval required | POL-PTO-001 §Requesting PTO |
 | RMT-R1 | remote_work | Introductory period complete on the start date | POL-RMT-003 §Work arrangements, POL-ONB-007 |
 | RMT-R2 | remote_work | Employment type FT or PT (intern: not abroad, contractor: not covered) | POL-RMT-003 §Work arrangements |
-| RMT-R3 | remote_work | Country approved and not restricted | POL-RMT-003 §Working from another country |
-| RMT-R4 | remote_work | Days abroad in rolling 12 months (incl. this trip) ≤ 30, else exception + Tax review | POL-RMT-003 §Working from another country |
-| RMT-R5 | remote_work | Total ≤ 90 days (hard limit) | POL-RMT-003 §Working from another country |
-| RMT-R6 | remote_work | Notice ≥ 10 business days (≥ 15 if exception) | POL-RMT-003 §Working from another country |
+| RMT-R3 | remote_work | Country approved and not restricted | POL-RMT-003 §International Remote Work |
+| RMT-R4 | remote_work | Days abroad in rolling 12 months (incl. this trip) ≤ 30, else exception + Tax review | POL-RMT-003 §International Remote Work |
+| RMT-R5 | remote_work | Total ≤ 90 days (hard limit) | POL-RMT-003 §International Remote Work |
+| RMT-R6 | remote_work | Notice ≥ 10 business days (≥ 15 if exception) | POL-RMT-003 §International Remote Work |
 | RMT-R7 | remote_work | Advisory: register trip with IT ≥ 5 business days before | POL-SEC-005 §Travel |
 | EXP-R1 | expense | Submitted within 30 days of the expense | POL-TRV-004 §Submission |
 | EXP-R2 | expense | Receipt attached if amount ≥ $25 | POL-TRV-004 §Receipts |
@@ -347,7 +366,7 @@ credit. E1015–E1020 fill the org to 20 and add a few smaller edge cases.
 | E1016 | Noor Haddad | Customer Success Manager / Customer Success | Austin, TX | FT | 2024-02-05 | hybrid | E1017 | 4.67 (5.00 c/o, **2.0 pending**) | Pending PTO reduces available days |
 | E1017 | Elena Vasquez | Director of Customer Success | Austin, TX | FT | 2019-11-04 | hybrid | E1001 | 6.08 (4.00 c/o) | Manager of E1016 |
 | E1018 | Marcus Bell | Finance Manager / Finance | Portland, ME | FT | 2021-10-18 | onsite | E1001 | 2.08 (0.00 c/o) | Waived medical. Finance contact |
-| E1019 | Hana Kobayashi | IT Systems Administrator / IT | Portland, ME | FT | 2022-03-14 | onsite | E1003 | 4.67 (3.00 c/o) | Moves to the 25-day tier on 2027-03-14 |
+| E1019 | Hana Kobayashi | IT Systems Administrator / IT | Portland, ME | FT | 2022-03-14 | onsite | E1003 | 4.67 (3.00 c/o) | Reaches 5 years on 2027-03-14: 25-day rate from the 1 April credit |
 | E1020 | Owen Fitzgerald | Product Manager / Product | Boulder, CO | FT | 2023-01-09 | remote | E1003 | 5.67 (5.00 c/o, **1.0 used**) | Used PTO reduces available days |
 
 E1012 records the Brazil stay as `temporary_work_location`, since home location stays in
