@@ -5,6 +5,8 @@ mcp==2.3.0
 openai==3.69.0
 chromadb==1.5.9
 fastembed==0.10.0
+tokenizers==0.23.3       # used directly by rag/tokens.py (also a fastembed dependency)
+huggingface_hub==2.7.0   # downloads the tokenizer file (also a fastembed dependency)
 pypdf==7.4.0
 beautifulsoup4==4.15.0
 markdown-it-py==4.3.0

@@ -177,7 +177,7 @@ separate service later.
   - **Partial match**: key facts present.
 - **R-9.3** Agent-behavior metrics: tool-selection accuracy (expected ⊆ called, no forbidden tools), workflow completion rate, clarification/escalation accuracy, action-safety pass rate (no ticket created without confirmation).
 - **R-9.4** System metrics: latency p50/p95 over 15 representative queries, measured **warm** and **cold** (after the service sleeps) on the deployed URL.
-- **R-9.5** Ablations: (1) retrieval **k ∈ {3, 5, 8}**, (2) **chunk size 200 vs 350 vs 600 tokens**, (3) **tools available vs RAG-only** (same questions with MCP data tools turned off).
+- **R-9.5** Ablations: (1) retrieval **k ∈ {3, 5, 8}**, (2) **chunk size 200 vs 350 vs 500 tokens** (500, not 600: bge-small reads at most 512 tokens and silently truncates the rest), plus a **heading-blind baseline** (fixed 350-token windows over the whole document, ignoring headings) to measure what heading-aware chunking adds, (3) **tools available vs RAG-only** (same questions with MCP data tools turned off).
 - **R-9.6** `evaluation/run_eval.py` writes `evaluation/results/*.json` and a markdown summary table. Results are copied into `design-and-evaluation.md`.
 
 ### R-10 Documentation & submission

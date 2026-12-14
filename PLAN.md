@@ -52,11 +52,11 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] Review: no real people or companies, every file marked synthetic (checked 2026-12-14: markers in every file, only `harborlight.example` addresses and a 555 number, web search found no real "Harborlight Analytics")
 
 ## Phase 2 — RAG pipeline (1–1.5 days) · R-2.4–2.8, R-3.1–3.4
-- [ ] Parsers: `md`, `html` (BeautifulSoup), `pdf` (pypdf) → `Document{doc_id, title, sections[]}`
-- [ ] Heading-aware chunker with a token window and overlap. Deterministic chunk IDs
-- [ ] fastembed embedder + Chroma persistent index. `python -m rag.ingest --rebuild` prints doc and chunk counts
-- [ ] Retriever: top-k, category filter, score threshold, optional query rewrite
-- [ ] Unit tests: parsers, chunker determinism, retrieval sanity (a "PTO carryover" query returns POL-PTO-001 in the top 3)
+- [x] Parsers: `md`, `html` (BeautifulSoup), `pdf` (pypdf) → `Document{doc_id, title, sections[]}`
+- [x] Heading-aware chunker with a token window and overlap. Deterministic chunk IDs
+- [x] fastembed embedder + Chroma persistent index. `python -m rag.ingest --rebuild` prints doc and chunk counts
+- [x] Retriever: top-k, category and doc_id filters, score threshold (0.60, calibrated by `scripts/calibrate_retrieval.py`). Query rewrite moves to Phase 4: it needs the LLM and the employee's context
+- [x] Unit tests: parsers, chunker determinism, retrieval sanity (a "PTO carryover" query returns POL-PTO-001 in the top 3)
 
 ## Phase 3 — MCP server (1 day) · R-5
 - [ ] `MCPServer` (mcp 2.x) in `mcp_server/server.py` with the 8 tools, pydantic input models and structured errors
@@ -71,6 +71,7 @@ Sat 9 – Sun 10 Jan as buffer.
 - [ ] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
 - [ ] System prompt: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
 - [ ] Guardrails: pre-check (out-of-scope / ambiguous → refuse or clarify), post-check (claims with no citation → mark or regenerate), confirmation gate enforced in code (the LLM cannot get around it)
+- [ ] Query rewrite (R-3.2): turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
 - [ ] Trace recorder → response `trace[]` and JSON-lines log
 - [ ] Tests with a scripted fake LLM: workflow A and B sequences, MCP-down path, missing employee ID, ambiguous request
 
@@ -91,7 +92,7 @@ Sat 9 – Sun 10 Jan as buffer.
 - [ ] Write the 26-item `eval_set.jsonl` with gold answers, gold doc_ids, expected tools and expected behavior
 - [ ] `run_eval.py`: runs against local or deployed `/chat`, collects traces, computes metrics, LLM-as-judge for groundedness (fixed prompt, temp 0, seed)
 - [ ] Hand spot-check of about 5 items. Record where the judge and the human disagree
-- [ ] Ablations: k = 3/5/8, chunk size 200/350/600, tools on vs off (RAG-only)
+- [ ] Ablations: k = 3/5/8, chunk size 200/350/500 (600 exceeds the 512-token model limit) plus a heading-blind fixed-window baseline, tools on vs off (RAG-only)
 - [ ] `scripts/latency_bench.py`: 15 queries, warm p50/p95, plus cold runs after the service has been idle >15 min
 - [ ] Results table → `evaluation/results/summary.md`. Fix the worst failures and run again (record before and after)
 
