@@ -15,7 +15,13 @@ from mcp_server import server as server_module
 from mcp_server.errors import ErrorCode
 from rag.parsers import REPO_ROOT
 
-EXPECTED_TOOLS = {"search_policy_documents", "get_policy_section"}
+EXPECTED_TOOLS = {
+    "search_policy_documents",
+    "get_policy_section",
+    "lookup_employee_profile",
+    "check_pto_balance",
+    "lookup_benefits_status",
+}
 
 
 @pytest.fixture
@@ -53,6 +59,11 @@ async def test_tools_are_discovered_and_called_over_stdio(params):
         assert result.is_error
         result = await client.call_tool("get_policy_section", {"doc_id": "POL-PTO-001"})
         assert not result.is_error and result.structured_content["outline"]
+
+        result = await client.call_tool("lookup_employee_profile", {"employee_id": "E1001"})
+        assert result.structured_content["employee"]["name"] == "Evelyn Marsh"
+        result = await client.call_tool("check_pto_balance", {"employee_id": "E9999"})
+        assert result.structured_content["error"]["code"] == "EMPLOYEE_NOT_FOUND"
 
 
 async def test_an_unexpected_exception_becomes_internal_error(monkeypatch):

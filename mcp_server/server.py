@@ -31,6 +31,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from mcp_server.employee_tools import BenefitsResult, EmployeeTools, ProfileResult, PtoResult
 from mcp_server.errors import ErrorCode
 from mcp_server.policy_tools import Category, PolicyTools, SearchResult, SectionResult
 
@@ -42,10 +43,12 @@ server = MCPServer(
     version="0.1.0",
     instructions=(
         "Tools for Harborlight Analytics HR questions: search and read the 12 HR policies, "
-        "and look up mock employee data. Cite policy text with the citation field returned."
+        "and look up (mock) employee data. Cite policy text with the citation or policy_refs "
+        "fields returned."
     ),
 )
 policies = PolicyTools()
+employees = EmployeeTools()
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 
@@ -119,6 +122,42 @@ def get_policy_section(
     whole topic. Without a section, returns the list of sections (the outline).
     """
     return policies.get_section(doc_id, section)
+
+
+EmployeeId = Annotated[
+    str, Field(description="The employee's ID, e.g. 'E1004'. Never guess one: ask the user.")
+]
+
+
+@tool(READ_ONLY)
+def lookup_employee_profile(employee_id: EmployeeId) -> ProfileResult:
+    """Look up an employee: name, title, department, manager, office and location, employment
+    type (full-time, part-time, intern, contractor), start date, introductory period, remote
+    status, and any temporary work location or work-abroad trips.
+
+    Use it before applying a policy that depends on who the employee is.
+    """
+    return employees.profile(employee_id)
+
+
+@tool(READ_ONLY)
+def check_pto_balance(employee_id: EmployeeId) -> PtoResult:
+    """Get an employee's PTO balance: days available now, carryover and when it expires, days
+    credited this year, used and pending, accrual rate, balance cap, sick days and floating
+    holidays. The explanation field shows how the available balance adds up.
+
+    Contractors are not eligible: the result says so instead of giving numbers.
+    """
+    return employees.pto_balance(employee_id)
+
+
+@tool(READ_ONLY)
+def lookup_benefits_status(employee_id: EmployeeId) -> BenefitsResult:
+    """Get an employee's benefits: eligibility and why, coverage start, medical, dental and
+    vision elections, HSA, 401(k) contribution and match, dependents, the open enrollment
+    window, and any qualifying life event with its change deadline.
+    """
+    return employees.benefits_status(employee_id)
 
 
 if __name__ == "__main__":

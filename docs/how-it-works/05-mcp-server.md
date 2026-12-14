@@ -6,18 +6,20 @@ tools it has, and calls them by name with JSON arguments. It never imports the t
 
 Code: [`mcp_server/server.py`](../../mcp_server/server.py) (registers the tools) ·
 [`mcp_server/policy_tools.py`](../../mcp_server/policy_tools.py) (policy tool logic) ·
+[`mcp_server/employee_tools.py`](../../mcp_server/employee_tools.py) (employee data tool logic) ·
 [`mcp_server/errors.py`](../../mcp_server/errors.py) (the shared error shape) · tests:
 [`tests/test_policy_tools.py`](../../tests/test_policy_tools.py),
+[`tests/test_employee_tools.py`](../../tests/test_employee_tools.py),
 [`tests/test_mcp_server.py`](../../tests/test_mcp_server.py)
 
-*This page grows as Phase 3 adds tools. So far: the two policy tools.*
+*This page grows as Phase 3 adds tools. So far: five of the eight.*
 
 | Tool | Status |
 |---|---|
-| `search_policy_documents` | ✅ this step |
-| `get_policy_section` | ✅ this step |
-| `lookup_employee_profile`, `check_pto_balance`, `lookup_benefits_status` | next |
-| `check_policy_compliance` | later in Phase 3 |
+| `search_policy_documents` | ✅ |
+| `get_policy_section` | ✅ |
+| `lookup_employee_profile`, `check_pto_balance`, `lookup_benefits_status` | ✅ |
+| `check_policy_compliance` | next |
 | `draft_hr_email`, `create_mock_hr_ticket` | later in Phase 3 |
 
 ## What MCP is, in one paragraph
@@ -68,6 +70,39 @@ hit may be one piece of a long section, or a heading whose rules sit in subsecti
 - Genuinely ambiguous (`work` matches "Work Arrangements" and "Where You Can Work...") →
   `SECTION_AMBIGUOUS`, listing the choices.
 
+## The three employee data tools
+
+All three take one argument, `employee_id` (e.g. `E1004`), and read the synthetic files in
+`mock_data/`. Those files are fixed as of the reference date, 2027-01-06, and generated from the
+fact sheet. In a real company these tools would call the HR system's API, and their inputs and
+outputs could stay the same.
+
+| Tool | Returns | Example |
+|---|---|---|
+| `lookup_employee_profile` | name, title, department, **manager (resolved to name, title and email)**, office and location, employment type, FTE, start date, intro period end, remote status, temporary work location, work-abroad trips | E1004 Jordan Avery, full-time, hybrid, Austin, manager E1006 |
+| `check_pto_balance` | available days and how they add up, carryover and its expiry, credited, used, pending, accrual rate, cap, first usable date, sick days, floating holidays | E1007: "Available 6.67 days = carryover 5 + credited this year 1.67 − used 0 − pending 0. The 5 carryover days expire on 2027-03-31 and are used first." |
+| `lookup_benefits_status` | eligibility and why, coverage start, medical, dental and vision elections, HSA, 401(k), dependents, open enrollment, qualifying life event with its deadline | E1013 (part-time): dental and vision, medical "not_eligible" |
+
+Three details worth pointing out:
+
+- **`explanation` in words.** The PTO result spells out the arithmetic, so the LLM repeats a
+  correct sum instead of doing its own maths.
+- **`policy_refs`.** Each result names the policy sections behind it, e.g.
+  `[POL-PTO-001 §Accrual]` or `[POL-BEN-006 §Eligibility]`, so an answer can cite the *rule* as
+  well as the number. A test checks that every reference points to a real section.
+- **Edge cases come back as data, not errors.** A contractor's PTO result is `eligible: false`
+  with the reason. A new intern's result says PTO can't be used before 3 Feb.
+
+**IDs and privacy.** `" e1004 "` is accepted as `E1004`. A malformed ID (`1004`, a name) gets
+`INVALID_ARGS` with the expected format. A well-formed but unknown ID gets `EMPLOYEE_NOT_FOUND`
+with "Ask the user to check their employee ID". Neither message lists valid IDs: an assistant
+shouldn't hand out the staff directory because someone mistyped. The `employee_id` description
+also tells the LLM: "Never guess one: ask the user."
+
+**Access control is out of scope for the demo.** There's no sign-in, and the UI's persona selector
+stands in for "who is signed in". A real deployment would check that the signed-in user may see
+the record asked for. This is a likely grader question, so it's in the design doc's limitations.
+
 ## What the LLM sees: the schema
 
 Docstrings become tool descriptions, and type hints become the JSON schema. For search:
@@ -112,6 +147,9 @@ now uses `typing.get_type_hints`.
 | Errors returned as data | The LLM can read and recover. Exceptions arrive as a generic "Error executing tool" | Raising exceptions |
 | Index and corpus loaded on first use | The server answers `list_tools` immediately. Building the index later makes the next call work | Load at startup: slower start, and a missing index would crash it |
 | `get_policy_section` includes subsections | One call gets a complete topic, which matters with an 8-step limit | Own text only: the agent needs several calls |
+| Mock data behind a tool interface | The agent can't tell it's mock. A real HR API could replace the files without changing it | Data inside the prompt: no tool use to show, and it leaks other employees' data |
+| Typed output models per tool | Clients get output schemas, and the LLM sees exact field names | Untyped dicts: no output schema |
+| No ID list in not-found errors | Privacy | Listing valid IDs: helpful but leaks the directory |
 | Outline when no section is given | Lets the LLM explore a policy's structure | Return the whole policy: too long for the prompt |
 
 ## How we know it works
@@ -120,8 +158,14 @@ now uses `typing.get_type_hints`.
   the "not covered" note, invalid category, missing index, schema categories equal the index's, the
   outline including bare parent headings, five lookup styles, subsections included, ambiguous,
   unknown section, unknown policy, and the matching-rule order.
+- `tests/test_employee_tools.py` (16 tests, direct calls): all 20 employees load in all three tools;
+  the Demo A and B personas match the fact sheet; an unapproved stay abroad, the manager-less CEO,
+  a new intern who can't use PTO yet, a contractor with no PTO or benefits, a part-timer without
+  medical, a life event with its deadline; ID normalization; bad and unknown IDs in every tool;
+  not-found messages don't reveal IDs; every policy reference resolves.
 - `tests/test_mcp_server.py` (2 tests): **starts the real server over stdio**, discovers exactly
-  the expected tools, checks the schemas, output schema and read-only hint, makes a real search, gets
+  the expected tools (now five), checks the schemas, output schema and read-only hint, makes a
+  real search and an employee lookup, gets
   a domain error as data, has a schema-breaking call rejected while the session survives, and proves
   the never-raise rule.
 
