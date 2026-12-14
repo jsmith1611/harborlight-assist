@@ -47,9 +47,9 @@ Sat 9 – Sun 10 Jan as buffer.
 
 ## Phase 1 — Corpus & mock data (1 day) · R-2.1–2.3, §4
 - [x] Choose the company facts first in a "fact sheet" (`docs/FACT_SHEET.md`) (PTO accrual tiers, notice periods, remote-abroad limit of 30 days, expense caps, etc.) so all 12 docs stay consistent and the gold answers can be checked
-- [ ] Write 12 policy docs (~1,500–2,000 words each) with `doc_id` front-matter and cross-references. At least 2 HTML and at least 2 PDF (`scripts/build_pdfs.py` with reportlab from markdown)
-- [ ] Write the mock data files with deliberate edge-case personas (contractor, low PTO, probation, non-approved country)
-- [ ] Review: no real people or companies, every file marked synthetic
+- [x] Write 12 policy docs (~1,500–2,000 words each) with `doc_id` front-matter and cross-references. At least 2 HTML and at least 2 PDF (`scripts/build_pdfs.py` with reportlab from markdown)
+- [x] Write the mock data files with deliberate edge-case personas (contractor, low PTO, probation, non-approved country)
+- [x] Review: no real people or companies, every file marked synthetic (checked 2026-12-15: markers in every file, only `harborlight.example` addresses and a 555 number, web search found no real "Harborlight Analytics")
 
 ## Phase 2 — RAG pipeline (1–1.5 days) · R-2.4–2.8, R-3.1–3.4
 - [ ] Parsers: `md`, `html` (BeautifulSoup), `pdf` (pypdf) → `Document{doc_id, title, sections[]}`
