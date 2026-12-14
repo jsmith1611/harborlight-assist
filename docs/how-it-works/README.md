@@ -13,5 +13,6 @@ and how to show it in the demo. Together they feed `design-and-evaluation.md` an
 | 5 | [The MCP server: HR tools the agent discovers and calls](05-mcp-server.md) | `mcp_server/` |
 | 6 | [The compliance rule engine: policy checks computed in code](06-compliance-rules.md) | `mcp_server/compliance.py`, `mcp_server/business_days.py` |
 | 7 | [The MCP client: how the app connects to its tools and recovers](07-mcp-client.md) | `agent/mcp_client.py` |
+| 8 | [The agent loop: the LLM decides, the tools do, the code enforces](08-agent-loop.md) | `agent/loop.py`, `agent/llm.py`, `agent/tools.py`, `agent/trace.py` |
 
 Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).

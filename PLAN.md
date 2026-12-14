@@ -67,8 +67,8 @@ Sat 9 – Sun 10 Jan as buffer.
 
 ## Phase 4 — Agent orchestrator (1.5–2 days) · R-3.5, R-4
 - [x] `mcp_client.py`: a long-lived stdio `mcp.Client` started in the FastAPI lifespan, plus a reconnect supervisor (on `MCPError` "Connection closed", -32000) and a health check via `list_tools(cache_mode="bypass")` (protocol 2026-07-28 removed `ping`). Proven in `scripts/spikes/mcp_stdio/`. Done as `agent/mcp_client.py` (supervisor task; wiring into the lifespan comes with `app/main.py`)
-- [ ] Convert MCP `list_tools` schemas → OpenAI tool schemas (discovered at runtime, not hard-coded)
-- [ ] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
+- [x] Convert MCP `list_tools` schemas → OpenAI tool schemas (discovered at runtime, not hard-coded)
+- [x] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
 - [ ] System prompt: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
 - [ ] Guardrails: pre-check (out-of-scope / ambiguous → refuse or clarify), post-check (claims with no citation → mark or regenerate), confirmation gate enforced in code (the LLM cannot get around it)
 - [ ] Query rewrite (R-3.2): turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
