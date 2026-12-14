@@ -1,0 +1,57 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic data for a course project. Harborlight Analytics and these people are fictional. New mock tickets are written to runtime/, not here.",
+  "next_ticket_number": 1006,
+  "tickets": [
+    {
+      "ticket_id": "HR-1001",
+      "employee_id": "E1016",
+      "category": "pto",
+      "summary": "PTO request 2027-01-28 to 2027-01-29 awaiting manager approval",
+      "priority": "normal",
+      "status": "open",
+      "created_at": "2027-01-04",
+      "assigned_to": "E1005"
+    },
+    {
+      "ticket_id": "HR-1002",
+      "employee_id": "E1020",
+      "category": "equipment",
+      "summary": "Replacement charger for company laptop",
+      "priority": "low",
+      "status": "resolved",
+      "created_at": "2026-12-15",
+      "assigned_to": "E1005"
+    },
+    {
+      "ticket_id": "HR-1003",
+      "employee_id": "E1018",
+      "category": "payroll",
+      "summary": "Question about W-2 delivery date",
+      "priority": "normal",
+      "status": "resolved",
+      "created_at": "2026-12-28",
+      "assigned_to": "E1005"
+    },
+    {
+      "ticket_id": "HR-1004",
+      "employee_id": "E1006",
+      "category": "benefits",
+      "summary": "Add newborn to medical, dental and vision (birth 2026-12-20)",
+      "priority": "high",
+      "status": "in_progress",
+      "created_at": "2027-01-05",
+      "assigned_to": "E1005"
+    },
+    {
+      "ticket_id": "HR-1005",
+      "employee_id": "E1013",
+      "category": "payroll",
+      "summary": "Overtime hours missing from 2026-12-31 paycheck",
+      "priority": "high",
+      "status": "in_progress",
+      "created_at": "2027-01-04",
+      "assigned_to": "E1005"
+    }
+  ]
+}

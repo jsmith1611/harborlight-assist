@@ -1,0 +1,589 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic data for a course project. Harborlight Analytics and these people are fictional.",
+  "as_of": "2027-01-06",
+  "benefits": [
+    {
+      "employee_id": "E1001",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2018-03-01",
+      "new_hire_enrollment_window_ends": "2018-03-31",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor PPO",
+        "tier": "family"
+      },
+      "dental": {
+        "tier": "family"
+      },
+      "vision": {
+        "tier": "family"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 6,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 3,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1002",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2019-06-01",
+      "new_hire_enrollment_window_ends": "2019-06-05",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor PPO",
+        "tier": "employee_spouse"
+      },
+      "dental": {
+        "tier": "employee_spouse"
+      },
+      "vision": {
+        "tier": "employee_spouse"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 5,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 1,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1003",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2019-10-01",
+      "new_hire_enrollment_window_ends": "2019-10-16",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor HDHP",
+        "tier": "family"
+      },
+      "dental": {
+        "tier": "family"
+      },
+      "vision": {
+        "tier": "family"
+      },
+      "hsa_employer_contribution_usd": 1500,
+      "retirement_401k": {
+        "employee_contribution_pct": 5,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 2,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1004",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2022-07-01",
+      "new_hire_enrollment_window_ends": "2022-07-13",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor HDHP",
+        "tier": "employee_only"
+      },
+      "dental": {
+        "tier": "employee_only"
+      },
+      "vision": {
+        "tier": "employee_only"
+      },
+      "hsa_employer_contribution_usd": 750,
+      "retirement_401k": {
+        "employee_contribution_pct": 5,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 0,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1005",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2021-02-01",
+      "new_hire_enrollment_window_ends": "2021-03-03",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor PPO",
+        "tier": "employee_children"
+      },
+      "dental": {
+        "tier": "employee_children"
+      },
+      "vision": {
+        "tier": "waived"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 4,
+        "employer_match_pct": 3.5
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 2,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1006",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2020-09-01",
+      "new_hire_enrollment_window_ends": "2020-09-02",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor PPO",
+        "tier": "family"
+      },
+      "dental": {
+        "tier": "family"
+      },
+      "vision": {
+        "tier": "family"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 5,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 3,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": {
+        "type": "birth",
+        "event_date": "2026-12-20",
+        "change_window_ends": "2027-02-18"
+      },
+      "eap": true
+    },
+    {
+      "employee_id": "E1007",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2024-10-01",
+      "new_hire_enrollment_window_ends": "2024-10-03",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor HDHP",
+        "tier": "employee_only"
+      },
+      "dental": {
+        "tier": "employee_only"
+      },
+      "vision": {
+        "tier": "waived"
+      },
+      "hsa_employer_contribution_usd": 750,
+      "retirement_401k": {
+        "employee_contribution_pct": 3,
+        "employer_match_pct": 3.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 0,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1008",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2020-02-01",
+      "new_hire_enrollment_window_ends": "2020-02-12",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor PPO",
+        "tier": "employee_spouse"
+      },
+      "dental": {
+        "tier": "employee_spouse"
+      },
+      "vision": {
+        "tier": "employee_spouse"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 6,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 1,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1009",
+      "eligibility": "none",
+      "eligibility_reason": "contractors are not benefits-eligible",
+      "eap": false
+    },
+    {
+      "employee_id": "E1010",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2027-01-01",
+      "new_hire_enrollment_window_ends": "2027-01-13",
+      "enrollment_status": "open",
+      "medical": null,
+      "dental": null,
+      "vision": null,
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": null,
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 0,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1011",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2025-05-01",
+      "new_hire_enrollment_window_ends": "2025-05-17",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor PPO",
+        "tier": "employee_only"
+      },
+      "dental": {
+        "tier": "employee_only"
+      },
+      "vision": {
+        "tier": "employee_only"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 2,
+        "employer_match_pct": 2.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 0,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1012",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2021-08-01",
+      "new_hire_enrollment_window_ends": "2021-08-11",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor PPO",
+        "tier": "employee_spouse"
+      },
+      "dental": {
+        "tier": "employee_spouse"
+      },
+      "vision": {
+        "tier": "waived"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 5,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 1,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1013",
+      "eligibility": "part_time",
+      "eligibility_reason": "20-29 hours/week: dental, vision, 401(k), EAP",
+      "coverage_start": "2025-04-01",
+      "new_hire_enrollment_window_ends": "2025-04-02",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "not_eligible",
+        "tier": null
+      },
+      "dental": {
+        "tier": "employee_only"
+      },
+      "vision": {
+        "tier": "employee_only"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 4,
+        "employer_match_pct": 3.5
+      },
+      "life_insurance": null,
+      "dependents_count": 0,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1014",
+      "eligibility": "none",
+      "eligibility_reason": "interns are not benefits-eligible",
+      "eap": true
+    },
+    {
+      "employee_id": "E1015",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2023-09-01",
+      "new_hire_enrollment_window_ends": "2023-09-20",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor HDHP",
+        "tier": "employee_only"
+      },
+      "dental": {
+        "tier": "employee_only"
+      },
+      "vision": {
+        "tier": "employee_only"
+      },
+      "hsa_employer_contribution_usd": 750,
+      "retirement_401k": {
+        "employee_contribution_pct": 5,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 0,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1016",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2024-03-01",
+      "new_hire_enrollment_window_ends": "2024-03-06",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor PPO",
+        "tier": "employee_children"
+      },
+      "dental": {
+        "tier": "employee_children"
+      },
+      "vision": {
+        "tier": "employee_children"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 4,
+        "employer_match_pct": 3.5
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 1,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1017",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2019-12-01",
+      "new_hire_enrollment_window_ends": "2019-12-04",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor PPO",
+        "tier": "family"
+      },
+      "dental": {
+        "tier": "family"
+      },
+      "vision": {
+        "tier": "family"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 6,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 2,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1018",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2021-11-01",
+      "new_hire_enrollment_window_ends": "2021-11-17",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "waived",
+        "tier": null
+      },
+      "dental": {
+        "tier": "employee_only"
+      },
+      "vision": {
+        "tier": "waived"
+      },
+      "hsa_employer_contribution_usd": null,
+      "retirement_401k": {
+        "employee_contribution_pct": 5,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 0,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1019",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2022-04-01",
+      "new_hire_enrollment_window_ends": "2022-04-13",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor HDHP",
+        "tier": "employee_spouse"
+      },
+      "dental": {
+        "tier": "employee_spouse"
+      },
+      "vision": {
+        "tier": "employee_spouse"
+      },
+      "hsa_employer_contribution_usd": 1500,
+      "retirement_401k": {
+        "employee_contribution_pct": 3,
+        "employer_match_pct": 3.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 1,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    },
+    {
+      "employee_id": "E1020",
+      "eligibility": "full",
+      "eligibility_reason": "30+ hours/week",
+      "coverage_start": "2023-02-01",
+      "new_hire_enrollment_window_ends": "2023-02-08",
+      "enrollment_status": "enrolled",
+      "medical": {
+        "plan": "Harbor HDHP",
+        "tier": "family"
+      },
+      "dental": {
+        "tier": "family"
+      },
+      "vision": {
+        "tier": "family"
+      },
+      "hsa_employer_contribution_usd": 1500,
+      "retirement_401k": {
+        "employee_contribution_pct": 5,
+        "employer_match_pct": 4.0
+      },
+      "life_insurance": "1x salary, max $200,000",
+      "dependents_count": 2,
+      "open_enrollment": {
+        "start": "2027-11-01",
+        "end": "2027-11-15",
+        "coverage_from": "2028-01-01"
+      },
+      "qualifying_life_event": null,
+      "eap": true
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic data for a course project. Harborlight Analytics and these people are fictional.",
+  "calendar": "US",
+  "floating_holidays": {
+    "full_time": 2,
+    "part_time": 1,
+    "notice_business_days": 3,
+    "carryover": false
+  },
+  "years": {
+    "2026": [
+      {
+        "name": "New Year's Day",
+        "date": "2026-01-01",
+        "weekday": "Thursday",
+        "observed": false
+      },
+      {
+        "name": "Martin Luther King Jr. Day",
+        "date": "2026-01-19",
+        "weekday": "Monday",
+        "observed": false
+      },
+      {
+        "name": "Presidents' Day",
+        "date": "2026-02-16",
+        "weekday": "Monday",
+        "observed": false
+      },
+      {
+        "name": "Memorial Day",
+        "date": "2026-05-25",
+        "weekday": "Monday",
+        "observed": false
+      },
+      {
+        "name": "Juneteenth",
+        "date": "2026-06-19",
+        "weekday": "Friday",
+        "observed": false
+      },
+      {
+        "name": "Independence Day",
+        "date": "2026-07-03",
+        "weekday": "Friday",
+        "observed": true
+      },
+      {
+        "name": "Labor Day",
+        "date": "2026-09-07",
+        "weekday": "Monday",
+        "observed": false
+      },
+      {
+        "name": "Thanksgiving Day",
+        "date": "2026-11-26",
+        "weekday": "Thursday",
+        "observed": false
+      },
+      {
+        "name": "Day after Thanksgiving",
+        "date": "2026-11-27",
+        "weekday": "Friday",
+        "observed": false
+      },
+      {
+        "name": "Christmas Eve",
+        "date": "2026-12-24",
+        "weekday": "Thursday",
+        "observed": false
+      },
+      {
+        "name": "Christmas Day",
+        "date": "2026-12-25",
+        "weekday": "Friday",
+        "observed": false
+      }
+    ],
+    "2027": [
+      {
+        "name": "New Year's Day",
+        "date": "2027-01-01",
+        "weekday": "Friday",
+        "observed": false
+      },
+      {
+        "name": "Martin Luther King Jr. Day",
+        "date": "2027-01-18",
+        "weekday": "Monday",
+        "observed": false
+      },
+      {
+        "name": "Presidents' Day",
+        "date": "2027-02-15",
+        "weekday": "Monday",
+        "observed": false
+      },
+      {
+        "name": "Memorial Day",
+        "date": "2027-05-31",
+        "weekday": "Monday",
+        "observed": false
+      },
+      {
+        "name": "Juneteenth",
+        "date": "2027-06-18",
+        "weekday": "Friday",
+        "observed": true
+      },
+      {
+        "name": "Independence Day",
+        "date": "2027-07-05",
+        "weekday": "Monday",
+        "observed": true
+      },
+      {
+        "name": "Labor Day",
+        "date": "2027-09-06",
+        "weekday": "Monday",
+        "observed": false
+      },
+      {
+        "name": "Thanksgiving Day",
+        "date": "2027-11-25",
+        "weekday": "Thursday",
+        "observed": false
+      },
+      {
+        "name": "Day after Thanksgiving",
+        "date": "2027-11-26",
+        "weekday": "Friday",
+        "observed": false
+      },
+      {
+        "name": "Christmas Eve",
+        "date": "2027-12-23",
+        "weekday": "Thursday",
+        "observed": true
+      },
+      {
+        "name": "Christmas Day",
+        "date": "2027-12-24",
+        "weekday": "Friday",
+        "observed": true
+      }
+    ]
+  }
+}
