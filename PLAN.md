@@ -1,0 +1,133 @@
+# PLAN — Agentic HR Policy Assistant
+
+The build is split into phases with a checklist for each. Requirement IDs refer to [SPEC.md](SPEC.md).
+Each phase ends with something that runs and has been committed. Work goes on `feature/*` branches,
+and each phase is merged into `main` through a PR.
+
+Estimated effort: ~25–35 focused hours with AI coding assistance.
+
+---
+
+## Target repo layout
+
+```
+.
+├── app/                    # FastAPI web app: main.py, routes, static/ (chat UI)
+├── agent/                  # orchestrator, prompts, guardrails, trace, mcp_client.py, llm.py
+├── mcp_server/             # FastMCP server + tools ("mcp/ or equivalent")
+├── rag/                    # parsers, chunker, embedder, index (Chroma), retriever, ingest CLI
+├── corpus/                 # 12 policy docs (.md / .html / .pdf)
+├── mock_data/              # synthetic employees, PTO, benefits, offices, holidays, tickets
+├── evaluation/             # eval_set.jsonl, run_eval.py, judge prompt, results/
+├── tests/                  # pytest: unit, MCP, app startup, agent (fake LLM)
+├── examples/               # demo_task_a.http, demo_task_b.http, curl scripts
+├── scripts/                # build_pdfs.py, latency_bench.py
+├── .github/workflows/ci.yml
+├── render.yaml
+├── requirements.txt / requirements-dev.txt
+├── .env.example
+├── README.md  design-and-evaluation.md  ai-tooling.md  deployed.md
+└── SPEC.md  PLAN.md
+```
+
+---
+
+## Phase 0 — Setup (½ day) · R-1
+- [x] Write the spec and plan, initialize the git repo, create the private GitHub repo
+- [ ] Install **Python 3.12** (the only interpreter on this machine is 3.14, which some wheels don't support yet): `winget install Python.Python.3.12`
+- [ ] `py -3.12 -m venv .venv`, add `requirements.txt` (fastapi, uvicorn, mcp, openai, chromadb, fastembed, pypdf, beautifulsoup4, markdown-it-py, pydantic, python-dotenv, httpx) and `requirements-dev.txt` (pytest, pytest-asyncio, ruff, reportlab)
+- [ ] `.env.example`, `.gitignore`, `pyproject.toml` (ruff + pytest config), `Makefile`/`scripts/` shortcuts
+- [ ] Get a free **Groq** API key (fallback: OpenRouter free models). Check that tool calling works with a 10-line script
+- [ ] Start `ai-tooling.md` notes (keep adding to it in every phase)
+
+## Phase 1 — Corpus & mock data (1 day) · R-2.1–2.3, §4
+- [ ] Choose the company facts first in a "fact sheet" (PTO accrual tiers, notice periods, remote-abroad limit of 30 days, expense caps, etc.) so all 12 docs stay consistent and the gold answers can be checked
+- [ ] Write 12 policy docs (~1,500–2,000 words each) with `doc_id` front-matter and cross-references. At least 2 HTML and at least 2 PDF (`scripts/build_pdfs.py` with reportlab from markdown)
+- [ ] Write the mock data files with deliberate edge-case personas (contractor, low PTO, probation, non-approved country)
+- [ ] Review: no real people or companies, every file marked synthetic
+
+## Phase 2 — RAG pipeline (1–1.5 days) · R-2.4–2.8, R-3.1–3.4
+- [ ] Parsers: `md`, `html` (BeautifulSoup), `pdf` (pypdf) → `Document{doc_id, title, sections[]}`
+- [ ] Heading-aware chunker with a token window and overlap. Deterministic chunk IDs
+- [ ] fastembed embedder + Chroma persistent index. `python -m rag.ingest --rebuild` prints doc and chunk counts
+- [ ] Retriever: top-k, category filter, score threshold, optional query rewrite
+- [ ] Unit tests: parsers, chunker determinism, retrieval sanity (a "PTO carryover" query returns POL-PTO-001 in the top 3)
+
+## Phase 3 — MCP server (1 day) · R-5
+- [ ] FastMCP server in `mcp_server/server.py` with the 8 tools, pydantic input models and structured errors
+- [ ] `check_policy_compliance` rule engine: each rule links to a doc_id and section
+- [ ] Confirmation-token flow for `create_mock_hr_ticket`. Writes only to `runtime/`
+- [ ] Test with **MCP Inspector** (`npx @modelcontextprotocol/inspector`) and save screenshots for the docs
+- [ ] pytest: stdio discovery lists 8 tools, a tool call on E1001, error cases (unknown employee, missing confirm)
+
+## Phase 4 — Agent orchestrator (1.5–2 days) · R-3.5, R-4
+- [ ] `mcp_client.py`: a long-lived stdio `ClientSession` started in the FastAPI lifespan, plus reconnect and health ping
+- [ ] Convert MCP `list_tools` schemas → OpenAI tool schemas (discovered at runtime, not hard-coded)
+- [ ] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
+- [ ] System prompt: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
+- [ ] Guardrails: pre-check (out-of-scope / ambiguous → refuse or clarify), post-check (claims with no citation → mark or regenerate), confirmation gate enforced in code (the LLM cannot get around it)
+- [ ] Trace recorder → response `trace[]` and JSON-lines log
+- [ ] Tests with a scripted fake LLM: workflow A and B sequences, MCP-down path, missing employee ID, ambiguous request
+
+## Phase 5 — Web app & UI (1 day) · R-6
+- [ ] `/chat`, `/health`, `/demo-tasks`, static UI (vanilla HTML/JS, no build step)
+- [ ] UI: persona dropdown, Demo A and Demo B buttons, message list, citations with snippets, collapsible trace (tool, args, output, duration), Confirm/Cancel for pending actions
+- [ ] Contrast check by calculation (AA) and keyboard navigation
+- [ ] `examples/*.http` and curl scripts for both demo tasks
+- [ ] App startup test (`/health` returns 200, MCP connected)
+
+## Phase 6 — CI/CD & deployment (½–1 day) · R-7, R-8
+- [ ] `.github/workflows/ci.yml`: lint → import check → pytest (includes MCP tests) → `deploy` job (`needs: test`, only on main) → curl `RENDER_DEPLOY_HOOK_URL`
+- [ ] `render.yaml`: build = `pip install -r requirements.txt && python -m rag.ingest --rebuild`, start = `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check path `/health`, autoDeploy off
+- [ ] Create the Render service, set env vars and secrets, add the deploy hook to GitHub secrets
+- [ ] Check memory stays under 512 MB. Time the cold start and write it down in `deployed.md`
+
+## Phase 7 — Evaluation (1–1.5 days) · R-9
+- [ ] Write the 26-item `eval_set.jsonl` with gold answers, gold doc_ids, expected tools and expected behavior
+- [ ] `run_eval.py`: runs against local or deployed `/chat`, collects traces, computes metrics, LLM-as-judge for groundedness (fixed prompt, temp 0, seed)
+- [ ] Hand spot-check of about 5 items. Record where the judge and the human disagree
+- [ ] Ablations: k = 3/5/8, chunk size 200/350/600, tools on vs off (RAG-only)
+- [ ] `scripts/latency_bench.py`: 15 queries, warm p50/p95, plus cold runs after the service has been idle >15 min
+- [ ] Results table → `evaluation/results/summary.md`. Fix the worst failures and run again (record before and after)
+
+## Phase 8 — Docs & submission prep (1 day) · R-10
+- [ ] `README.md`: intro, architecture summary, setup, local run, deploy, eval, deployed URL
+- [ ] `design-and-evaluation.md`: all sections from R-10.2 plus a traceability table (requirement → code, test, eval)
+- [ ] `ai-tooling.md`: tools used (Claude Code, etc.), workflow, what worked and what didn't, how output was checked
+- [ ] `deployed.md`: URL, `/health` URL, cold-start notes
+- [ ] Share the repo with **`quantic-grader`** (`gh api -X PUT repos/jsmith1611/<repo>/collaborators/quantic-grader`)
+
+## Phase 9 — Demo video (½ day) · R-10.5
+Script (~9 min):
+1. (0:00) Intro on camera and show government ID
+2. (0:45) Architecture diagram: web → orchestrator → MCP client → stdio → MCP server → RAG and mock data. LLM provider
+3. (2:00) Wake the deployed app: `/health` shows MCP connected and 8 tools. Mention cold start
+4. (2:45) **Demo A** (remote work, Lisbon): go through each trace step: tool name, args, output, citations, final answer
+5. (5:00) **Demo B** (PTO): balance check, compliance, draft, ticket preview → Confirm → mock ticket ID
+6. (7:00) Quick guardrail examples: out-of-scope refusal and an ambiguous question that gets a clarifying question
+7. (7:45) CI/CD run in GitHub Actions (tests → deploy gate)
+8. (8:30) Eval results table and ablation findings. Wrap-up
+- [ ] Do a dry run the day before. Warm up the service right before recording
+
+---
+
+## Milestones
+| # | Milestone | Done when |
+|---|---|---|
+| M1 | Data ready | Corpus and mock data committed, fact sheet consistent |
+| M2 | RAG works locally | `ingest` + retrieval tests pass |
+| M3 | MCP works | Inspector shows 8 tools, MCP tests pass |
+| M4 | Agent end-to-end locally | Demo A and B succeed in the UI |
+| M5 | Deployed | Render URL live, CI gated deploy green |
+| M6 | Evaluated | Results and ablations in docs |
+| M7 | Submitted | Docs complete, grader added, video uploaded |
+
+## Risks & mitigations
+| Risk | Mitigation |
+|---|---|
+| Render 512 MB RAM limit | fastembed (ONNX) rather than torch, small model, one worker. Fallback: FAISS in place of Chroma |
+| Free-tier LLM rate limits during eval | Throttle and retry with backoff, cache judge results, OpenRouter fallback |
+| LLM skips tools or makes up citations | Strict system prompt, citation post-check, tool-required intents, fake-LLM tests for the control flow |
+| stdio subprocess dies on host | Supervisor that reconnects, `/health` shows degraded, graceful fallback message |
+| Cold start during demo/grading | Warm-up step in the demo and documented in deployed.md. Optional external uptime ping |
+| Project folder is under `AppData\Local\Temp` | Push often. Move the working copy somewhere durable (e.g. `~/Projects`) |
