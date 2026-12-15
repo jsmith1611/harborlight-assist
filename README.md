@@ -8,6 +8,6 @@ an MCP (Model Context Protocol) server exposes over mock employee data.
 
 **Status:** planning. See [SPEC.md](SPEC.md) for the requirements and [PLAN.md](PLAN.md) for the build plan.
 
-**Deployed URL:** _TBD (see deployed.md once live)_
+**Deployed URL:** https://harborlight-assist.onrender.com (open [/health](https://harborlight-assist.onrender.com/health) first: a cold start takes about 50 s; see [deployed.md](deployed.md))
 
 Setup, local run, deployment and evaluation instructions will be added as each phase is built.
