@@ -16,17 +16,15 @@ count), so a retriever can tell which settings an index was built with.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import chromadb
 from chromadb.config import Settings
 
 from rag.chunker import Chunk
+from rag.index_info import COLLECTION, INDEX_DIR, REPO_ROOT, write_build_info
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-INDEX_DIR = Path(os.getenv("INDEX_DIR", REPO_ROOT / "index" / "chroma"))
-COLLECTION = os.getenv("INDEX_COLLECTION", "policies")
+__all__ = ["COLLECTION", "INDEX_DIR", "REPO_ROOT", "build", "client", "open_collection"]
 
 
 def client(path: Path = INDEX_DIR) -> chromadb.ClientAPI:
@@ -65,6 +63,7 @@ def build(
         documents=[c.text for c in chunks],
         metadatas=metadatas,
     )
+    write_build_info(build_info, path, name)  # for GET /health, without opening Chroma
     return collection
 
 

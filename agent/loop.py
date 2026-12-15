@@ -122,6 +122,7 @@ class AgentResult:
     retry_after: float | None = None
     llm_calls: int = 0
     tokens: int = 0
+    citations: list[str] = field(default_factory=list)  # kept in the answer, in order
     citations_removed: list[str] = field(default_factory=list)  # for the eval
     precheck: PreCheck | None = None
 
@@ -206,6 +207,7 @@ async def run_agent(
                 continue
             checked = check_citations(result.answer, supported_citations(result.tool_results))
             result.answer, result.citations_removed = checked.answer, checked.removed
+            result.citations = list(dict.fromkeys(checked.kept))  # unique, first-seen order
             if checked.removed:
                 trace.add(
                     "guardrail",

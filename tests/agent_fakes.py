@@ -66,6 +66,9 @@ class FakeMcp:
         self.tools = tools or [tool(n) for n in self.outputs]
         self.calls = []
 
+    async def health(self):
+        return {"status": "ok" if self.tools else "degraded"}
+
     async def call_tool(self, name, arguments):
         self.calls.append((name, arguments))
         content = self.outputs[name]

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harborlight Assist: HR policy assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#message">Skip to the question box</a>
+
+  <header>
+    <div>
+      <h1>Harborlight Assist</h1>
+      <p>HR policy answers with sources. A course demo: fictional company, mock data.</p>
+    </div>
+    <p id="status" class="status" role="status">Checking the service…</p>
+  </header>
+
+  <div class="layout">
+    <aside aria-label="Settings and demo tasks">
+      <section class="panel">
+        <h2>Who are you?</h2>
+        <label for="persona">Employee profile</label>
+        <select id="persona">
+          <option value="">No profile (general policy only)</option>
+        </select>
+        <p class="hint">No real sign-in in this demo: pick a profile to act as that employee.
+          Changing it starts a new conversation.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Run a demo task</h2>
+        <div id="demo-tasks"></div>
+      </section>
+    </aside>
+
+    <main id="main">
+      <h2 class="visually-hidden">Conversation</h2>
+      <ol id="log" class="log" role="log" aria-live="polite" aria-relevant="additions">
+        <li class="message note">Ask about time off, remote work, travel, benefits, leave or
+          other HR policies. Answers cite the policy they come from.</li>
+      </ol>
+
+      <form id="composer" class="composer">
+        <label for="message">Your question</label>
+        <textarea id="message" name="message" rows="2" maxlength="2000" required
+          placeholder="e.g. How much notice do I need for 3 days off?"></textarea>
+        <button id="send" class="primary" type="submit">Send</button>
+      </form>
+      <p class="hint">Press Enter to send, Shift+Enter for a new line.</p>
+    </main>
+  </div>
+</body>
+</html>

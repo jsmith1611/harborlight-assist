@@ -316,3 +316,15 @@ async def test_the_actions_check_fires_only_once():
     result = await run_agent("Draft an email.", "E1007", llm, actions_mcp())
     # pre-check, search call, first answer, answer after being sent back
     assert result.answer == "Here is your email again: ..." and result.llm_calls == 4
+
+
+def test_the_prompt_has_a_calendar_so_the_model_never_computes_weekdays():
+    from datetime import date
+
+    from agent.prompts import calendar, system_prompt
+
+    lines = calendar(date(2027, 1, 6)).splitlines()
+    assert len(lines) == 4 and "Wed 6 Jan (today)" in lines[0]
+    assert lines[1].startswith("- Mon 11 Jan") and "Wed 13 Jan" in lines[1]  # "next Wednesday"
+    assert "Thu 7 Jan" in lines[0]  # once written as "Saturday 7 January" by the model
+    assert lines[0] in system_prompt(date(2027, 1, 6), "E1007")
