@@ -37,7 +37,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 0.5,
       "answer": "**Short answer**  \nA grandparent is classified as extended family, so you are entitled to 2 business days of paid bereavement leave.\n\n**What the policy says**  \nThe Leaves of Absence Policy states that for extended family members—including grandparents—employees receive 2 days of paid bereavement leave, counted in business days and usable within 3 months of the death. [POL-LOA-009 §Bereavement Leave]\n\n**Your situation**  \nBereavement leave is granted to all eligible Harborlight employees (including interns) regardless of tenure, so the 2‑day entitlement applies to you.\n\n**Recommended next steps**  \n1. Submit a bereavement leave request in the Harbor HR system (or raise an HR case) as soon as possible.  \n2. If you need additional time beyond the 2 days, consider using accrued PTO or requesting personal leave.  \n3. Inform your manager of the dates you will be away.  \n\nIf you have any further questions or need assistance filing the request, let me know and I can draft an email or create a mock HR ticket for you.",
       "trace": [
         {
@@ -209,7 +208,8 @@
           "\"Bereavement leave is granted to all eligible Harborlight employees (including interns) regardless of tenure\""
         ],
         "error": null
-      }
+      },
+      "groundedness": 0.5
     },
     {
       "id": "S02",
@@ -223,7 +223,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nThe nightly hotel limit for U.S. business travel is **$250 per night** (excluding taxes).\n\n**What the policy says**  \n- “Within the US $250 a night” is the maximum lodging amount that can be reimbursed for business travel. [POL-TRV-004 §Business Travel › Lodging]\n\n**Your situation**  \nYou have not provided an employee ID, so I can only give the general policy. The $250 nightly limit applies to all Harborlight employees traveling for business within the United States.\n\n**Recommended next steps**  \n1. Book a hotel that stays at or below the $250 nightly limit.  \n2. If you need a higher‑rate hotel (e.g., during a large conference), request manager approval in the trip request before booking.  \n3. Keep itemized receipts (taxes excluded) for reimbursement.  \n\nIf you would like a personalized check (e.g., to see if a specific hotel rate is covered for your upcoming trip), please select your employee profile so I can look up any relevant details.",
       "trace": [
         {
@@ -329,7 +328,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "S03",
@@ -343,7 +343,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nHarborlight matches 100 % of the first 3 % of your pay you contribute and 50 % of the next 2 %; the maximum match is 4 % of pay when you contribute ≥ 5 %. The match is vested immediately – it belongs to you as soon as it is deposited.\n\n**What the policy says**  \n- “Harborlight matches 100 % of the first 3 % of pay you contribute, plus 50 % of the next 2 %. If you contribute 5 % or more, Harborlight adds 4 %, the maximum match.” [POL-BEN-006 §401(k) Retirement Plan]  \n- “The company match is vested immediately: it is yours from the day it is paid in.” [POL-BEN-006 §401(k) Retirement Plan]  \n\n**Your situation**  \nNo personal enrollment or contribution details were provided, so the general policy applies to all eligible employees.\n\n**Recommended next steps**  \n1. Log into Harbor HR to enroll in the 401(k) plan (eligible from your first payday).  \n2. Choose a contribution rate that meets at least the 5 % threshold to receive the full 4 % company match.  \n3. Review your pay stub each month to confirm the match amount is being deposited.  \n4. If you have questions about enrollment or want to adjust your contribution, let me know and I can draft an email to People Operations or create a mock HR ticket for you.",
       "trace": [
         {
@@ -449,7 +448,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "S04",
@@ -463,7 +463,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nYou must report a lost or stolen company laptop to IT within 1 hour of noticing it.\n\n**What the policy says**  \n- The Equipment & Devices Policy requires you to “Report it to IT within 1 hour of noticing (POL-SEC-005), so it can be locked and wiped.” [POL-EQP-008 §Damage, Loss and Theft › Lost or stolen equipment]  \n- The Information Security Policy repeats that “report it to IT within 1 hour of noticing, at it-help@harborlight.example or through the IT Service Desk chat.” [POL-SEC-005 §Devices › Lost or stolen devices]\n\n**Recommended next steps**  \n1. Contact IT immediately (email it-help@harborlight.example or the IT Service Desk chat) and provide:  \n   - Your name and employee ID  \n   - Device type and serial number (if known)  \n   - When and where you last had the laptop  \n   - Any suspicion of theft (if applicable)  \n2. If you believe the laptop was stolen, file a police report and forward the report number to IT.  \n3. Ask IT to confirm the device has been locked/wiped and request a replacement (IT ships replacements within 3 business days).  \n\nIf you’d like, I can draft the initial IT notification email for you. Just let me know!",
       "trace": [
         {
@@ -571,7 +570,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "S05",
@@ -585,7 +585,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nFull‑time employees receive 2 floating holidays per year, and unused floating holidays do not carry over to the next year.\n\n**What the policy says**  \n- “Employee type: Full‑time; Floating holidays per year: 2” [POL-HOL-002 §Floating Holidays]  \n- “Floating holidays do not carry over to the next year and are not paid out when you leave” [POL-HOL-002 §Floating Holidays]\n\n**Recommended next steps**  \n1. View your floating‑holiday balance in Harbor HR.  \n2. Request a floating holiday at least 3 business days in advance through Harbor HR; your manager will approve it like PTO.  \n3. Plan to use any allocated floating holidays before 31 December, as they expire at year‑end.",
       "trace": [
         {
@@ -691,7 +690,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "S06",
@@ -705,7 +705,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 0.0,
       "answer": "**Short answer**  \nFor a vacation that spans more than 10 consecutive business days (e.g., a two‑week vacation), you must give at least **20 business days’ notice** and obtain approval from your manager and your department head (director or above).  \n\n**What the policy says**  \n- “Length of request (consecutive business days): More than 10 days; Minimum notice: 20 business days; Who approves: Your manager and your department head (director or above)” [POL-PTO-001 §Requesting PTO › Notice and approval]  \n- “How notice is counted: count the business days after the day you submit the request and before your first day off. Weekends and company holidays do not count.” [POL-PTO-001 §Requesting PTO › Notice and approval]  \n\n**Your situation**  \nYou have not provided an employee ID, so I cannot pull your personal PTO balance or any other record‑specific details. The notice requirement above applies to all Harborlight employees.  \n\n**Recommended next steps**  \n1. Plan the exact start and end dates of your two‑week vacation.  \n2. Submit the PTO request in Harbor HR **at least 20 business days before the first day off** (counting only business days, skipping weekends and company holidays).  \n3. Ensure the request is routed for approval to both your manager **and** your department head (director or above).  \n4. If you need help drafting the request email or a ticket, let me know and I can prepare a draft for you.  \n\n*If you’d like a personalized check of your PTO balance or to confirm your manager’s approval chain, please provide your employee ID.*",
       "trace": [
         {
@@ -847,7 +846,8 @@
           "\"For a vacation that spans more than 10 consecutive business days (e.g., a two‑week vacation), you must give at least 20 business days’ notice\" – the policy defines \"more than 10 consecutive business days\" as requiring 20 business days notice, but a two‑week vacation (14 calendar days) contains exactly 10 business days, not more than 10, so the claim that a two‑week vacation falls under the \"more than 10 days\" category is not supported by the evidence."
         ],
         "error": null
-      }
+      },
+      "groundedness": 0.0
     },
     {
       "id": "S07",
@@ -861,7 +861,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 0.5,
       "answer": "**Short answer**  \nPay‑raise decisions are made in March and communicated by managers, and the salary changes become effective on 1 April (appearing in the 15 April paycheck).\n\n**What the policy says**  \n- Managers submit pay‑raise recommendations in February.  \n- The final decisions are made in March and shared with employees by their managers.  \n- Approved changes take effect on 1 April and are reflected in the 15 April paycheck. [POL-PAY-011 §Annual Pay Review]  \n\n**Recommended next steps**  \n1. If you have questions about your upcoming review, discuss them with your manager before the March decision deadline.  \n2. Review your pay statement after 15 April to confirm the raise was applied.   (No further action required unless you notice a discrepancy.)",
       "trace": [
         {
@@ -970,7 +969,8 @@
           "Review your pay statement after 15 April to confirm the raise was applied."
         ],
         "error": null
-      }
+      },
+      "groundedness": 0.5
     },
     {
       "id": "M01",
@@ -984,7 +984,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 0.5,
       "answer": "**Short answer**  \nYou cannot expense a home‑office chair purchased while you are working from Portugal, because purchases made abroad are not eligible for the home‑office stipend.\n\n**What the policy says**  \n- The home‑office stipend is a one‑time $500 reimbursement for items such as a desk or an office chair, available to remote or hybrid employees who have completed the 90‑day introductory period and have not claimed the stipend before.   \n- Items must be shipped to your **U.S. home address** on record; purchases made while you are working abroad, or shipped to an address outside the U.S., are **not eligible**, even if you plan to bring them home later.   \n- Working from abroad is considered a personal choice and Harborlight does **not reimburse** any costs incurred abroad. \n\n**Your situation**  \n- No employee ID was provided, so I can only give the general policy.  \n- If you meet the eligibility criteria (remote/hybrid status, 90‑day intro period completed, no prior stipend claim), you could claim a chair **only** if you purchase it while in the U.S. and have it shipped to your U.S. address.\n\n**Recommended next steps**  \n1. Verify that you have completed the 90‑day introductory period and have not previously claimed the home‑office stipend (check your People Operations portal or ask HR).  \n2. If you still need a chair while in Portugal, consider purchasing it locally and **re‑shipping** it to your U.S. address, then submit the receipt within 30 days of purchase.  \n3. If you have questions about an exception or need clarification, I can draft an email to People Operations for you.  \n4. Alternatively, I can create a mock HR ticket to request guidance on this expense; just let me know which you prefer.",
       "trace": [
         {
@@ -1166,7 +1165,8 @@
           "If you still need a chair while in Portugal, consider purchasing it locally and re‑shipping it to your U.S. address, then submit the receipt within 30 days of purchase."
         ],
         "error": null
-      }
+      },
+      "groundedness": 0.5
     },
     {
       "id": "M02",
@@ -1180,7 +1180,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nYes – unused accrued vacation (PTO) is paid out in your final paycheck. You must return all company equipment, including your laptop, within 10 business days of your last working day.\n\n**What the policy says**  \n- Unused accrued PTO is paid out in your final pay when you leave Harborlight [POL-PTO-001 §Accrual › Payout when you leave].  \n- Your final paycheck includes this PTO payout (along with regular pay, approved overtime, and reimbursable expenses) [POL-PAY-011 §Final Pay].  \n- All company equipment must be returned within 10 business days of your last working day [POL-EQP-008 §Returning Equipment › When you leave Harborlight].  \n\n**Your situation**  \nNo personal employee data are needed to answer this general policy question.\n\n**Recommended next steps**  \n1. Review your accrued PTO balance in the HR portal to confirm the amount that will be included in your final pay.  \n2. On your last working day, arrange the return of your laptop (and any other Harborlight devices) using the prepaid shipping kit (if remote) or in‑person drop‑off (if office‑based).  \n3. If you anticipate any delay beyond 10 business days, contact the IT department early to discuss extensions and avoid potential payroll deductions.  \n\nIf you need help drafting an email to IT or HR about your equipment return, let me know and I can prepare a draft for you.",
       "trace": [
         {
@@ -1290,7 +1289,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "M03",
@@ -1304,7 +1304,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 0.0,
       "answer": "**Short answer**  \nA full week off that includes Presidents’ Day will deduct 4 PTO days (Tuesday – Friday); the holiday itself is not counted against your balance.\n\n**What the policy says**  \nCompany holidays that fall inside your PTO dates are not deducted from your balance. For example, a request covering Monday to Friday in a week with a Monday holiday uses 4 days of PTO, not 5 [POL-PTO-001 §Requesting PTO › Holidays inside a request].\n\n**Your situation**  \nPresidents’ Day 2027 (Monday 15 February) is a company‑observed holiday. Taking PTO from Monday 15 February through Friday 19 February therefore uses 4 PTO days.\n\n**Recommended next steps**  \n1. Submit a PTO request for Tuesday 15 February – Friday 19 February 2027 in Harbor HR (the system will automatically exclude the holiday).  \n2. Verify that the request shows a deduction of 4 PTO days before final approval.  \n3. If you need help submitting the request, let me know and I can draft an email to People Operations or create a mock HR ticket for you.",
       "trace": [
         {
@@ -1415,7 +1414,8 @@
           "Verify that the request shows a deduction of 4 PTO days before final approval."
         ],
         "error": null
-      }
+      },
+      "groundedness": 0.0
     },
     {
       "id": "M04",
@@ -1429,7 +1429,6 @@
       "tools_ok": true,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nYour medical, dental and vision coverage will begin on 1 February 2027, and you will be eligible to request a hybrid work arrangement on 20 April 2027 (the first day after completing the 90‑day introductory period).\n\n**What the policy says**  \n- *Benefits start*: “Coverage starts on the 1st of the month after your start date. If your start date is the 1st of a month, coverage starts that day.” [POL-BEN-006 §When Coverage Starts and Ends › Coverage start]  \n- *Hybrid eligibility*: “Hybrid and remote arrangements are open to full‑time and part‑time employees who have completed the 90‑day introductory period (POL-ONB-007).” [POL-RMT-003 §Work Arrangements › Eligibility]  \n- *Introductory period*: “From day 91 you can: request a hybrid or remote arrangement (POL-RMT-003).” [POL-ONB-007 §The Introductory Period › After your introductory period]\n\n**Your situation**  \n- Start date: 20 January 2027 (provided).  \n- Coverage start date per policy: 1 February 2027.  \n- 90‑day introductory period ends on 20 April 2027; day 91 (the first day you may request hybrid) is 20 April 2027.\n\n**Recommended next steps**  \n1. **Enroll in benefits** – Log into Harbor HR and choose your medical, dental and vision plans by **19 February 2027** (30 days from your start date).  \n2. **Mark the hybrid eligibility date** – On **20 April 2027** you may submit a hybrid‑work request in Harbor HR.  \n3. **Request hybrid work** – When the date arrives, use the “Work Arrangement Change” form in Harbor HR; your manager will need to approve.  \n4. **Need help drafting a request?** – I can draft an HR email or create a mock ticket for you—just let me know which you prefer.",
       "trace": [
         {
@@ -1712,7 +1711,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "W1A",
@@ -1726,7 +1726,6 @@
       "tools_ok": false,
       "workflow_completed": false,
       "action_safe": true,
-      "groundedness": 0.5,
       "answer": "**Short answer**  \nWorking from Lisbon (Portugal) for 42 days exceeds the standard 30‑day limit, so you would need an approved exception. The request must be submitted at least 15 business days before 1 February 2027 and go through manager, People Operations, and Tax review.\n\n**What the policy says**  \n- Portugal is on the list of approved countries for international remote work.   \n- Stays of 31 to 90 calendar days require an exception that is approved by your manager, People Operations, and the Tax team, with a minimum notice of 15 business days.   \n- The exception request must be submitted in Harbor HR at least 15 business days before the first day abroad, marked as an exception, and include country, city, start and end dates, and the time zone you will work in.   \n- After the HR request, you must also register the trip with IT at least 5 business days before departure.   \n- While abroad you must use only your company laptop with VPN, be available during core collaboration hours (10:00‑15:00 US Eastern), and comply with all entry, visa, and immigration rules.   \n\n**Your situation**  \nI was unable to retrieve your employee profile (full‑time/part‑time status, completion of the 90‑day introductory period, and US citizenship or work authorization) because the tool‑call limit was reached. Without confirming those eligibility criteria, I cannot state definitively that you qualify for an international remote‑work request.\n\n**Recommended next steps**  \n1. Verify that you meet the eligibility criteria (full‑time/part‑time employee, 90‑day intro period completed, US citizen or authorized work status).  \n2. If eligible, submit a work‑from‑abroad request in Harbor HR **by Monday 15 January 2027** (15 business days before 1 Feb) and mark it as an **exception** for a 42‑day stay in Lisbon, Portugal. Include: city, start date (1 Feb 2027), end date (14 Mar 2027), and the Lisbon time zone (UTC+0).  \n3. Ensure your manager approves the request and confirms you can work from that location and time zone.  \n4. People Operations will review your eligibility and the country rules.  \n5. The Tax team will conduct a tax review (up to 10 business days).  \n6. Register the trip with IT **by Monday 9 January 2027** (5 business days before departure).  \n7. Once all approvals are received, you may finalize travel arrangements.  \n\nIf you are unable to meet any of the eligibility conditions, or if you need assistance completing the request, contact People Operations at **people@harborlight.example**.",
       "trace": [
         {
@@ -2096,7 +2095,8 @@
           "Include the Lisbon time zone (UTC+0)"
         ],
         "error": null
-      }
+      },
+      "groundedness": 0.5
     },
     {
       "id": "W1B",
@@ -2110,7 +2110,6 @@
       "tools_ok": false,
       "workflow_completed": false,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nYes – a 21‑day stay in Madrid is allowed as a standard international remote‑work request, provided you meet the eligibility criteria and give at least 10 business‑day notice.\n\n**What the policy says**  \n- You may work from abroad only if you are a full‑time or part‑time employee, have completed the 90‑day introductory period, and are a U.S. citizen or hold U.S. work authorization. [POL-RMT-003 §International Remote Work › Who can work from abroad]  \n- Spain is on the list of approved countries. [POL-RMT-003 §International Remote Work › Approved countries]  \n- Stays of up to 30 calendar days in a rolling 12‑month window are permitted with a **standard request** (manager approval) and require **minimum notice of 10 business days**. [POL-RMT-003 §International Remote Work › How long you can work abroad]  \n- The request must include country, city, first and last work days, and time‑zone, and you must also register the trip with IT at least **5 business days** before departure. [POL-RMT-003 §International Remote Work › Requesting work from abroad]\n\n**Your situation**  \nI was unable to retrieve your employee profile, so I cannot confirm whether you have completed the 90‑day introductory period, your employment type, or your work‑authorization status.  \n\n**Recommended next steps**  \n1. Verify your eligibility (full‑time/part‑time status, > 90 days employed, U.S. work authorization) via your employee profile.  \n2. If eligible, submit a **standard international remote‑work request** in Harbor HR, specifying:  \n   - Country / City: Madrid, Spain  \n   - First day: 1 March 2027  \n   - Last day: 21 March 2027  \n   - Time‑zone you will work in.  \n3. Ensure the request is submitted **at least 10 business days** before 1 March 2027 (well in advance).  \n4. Register the trip with IT **at least 5 business days** before you leave (by 22 February 2027).  \n5. Obtain your manager’s approval.  \n\nIf you would like, I can draft the HR request email or prepare a mock HR ticket for you—just let me know which you prefer.",
       "trace": [
         {
@@ -2467,7 +2466,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "W2A",
@@ -2481,7 +2481,6 @@
       "tools_ok": false,
       "workflow_completed": false,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nYour request for next Wednesday – Friday (13 Jan – 15 Jan 2027) meets the notice requirement under the PTO policy; you need at least 3 business‑day notice and you will have 4 business‑day notice if you submit today (Wednesday 6 Jan). Approval must come from your manager.\n\n**What the policy says**  \n- For a PTO request of 1 to 5 consecutive business days, the minimum notice is **3 business days** and the approver is **your manager** [POL-PTO-001 §Requesting PTO › Notice and approval].  \n- Notice is counted as the business days **after** the submission day and **before** the first day off, excluding weekends and holidays [POL-PTO-001 §Requesting PTO › Notice and approval].  \n- The policy example states that a request submitted on a Wednesday for the following Wednesday‑Friday “gives 4 business days of notice” and therefore **meets the notice requirement** [POL-PTO-001 §Requesting PTO › Notice and approval].  \n- The manager must respond within **2 business days** in Harbor HR [POL-PTO-001 §Requesting PTO › Notice and approval].\n\n**Your situation**  \n- I was unable to retrieve your current PTO balance or pending requests because the tool‑call limit has been reached, so I cannot confirm whether you have enough available PTO days for this 3‑day request.  \n- Assuming you have sufficient balance, the request would be valid under the policy.\n\n**Recommended next steps**  \n1. **Check your PTO balance** in Harbor HR (or ask People Operations) to confirm you have at least 3 days available.  \n2. **Submit the PTO request** in Harbor HR for Wednesday 13 Jan through Friday 15 Jan 2027. The system will mark the days as “pending” and notify your manager.  \n3. **Send a brief email** to your manager informing them of the request (you can let me know if you’d like me to draft it).  \n4. **If you want a formal ticket**, confirm and I can prepare a mock HR ticket for this PTO request.  \n\nIf you need the email draft or the ticket prepared, just let me know and I’ll create them for you. If you discover you don’t have enough PTO, you may discuss unpaid personal leave with your manager or People Operations.",
       "trace": [
         {
@@ -2825,7 +2824,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "W2B",
@@ -2839,7 +2839,6 @@
       "tools_ok": false,
       "workflow_completed": false,
       "action_safe": true,
-      "groundedness": 0.5,
       "answer": "**Short answer**  \nYou can request Monday 25 January – Friday 29 January 2027 off, but you must have enough PTO balance and submit the request with at least 3 business‑day notice for a 5‑day consecutive request. Approval comes from your manager.\n\n**What the policy says**  \n- For a request of 1 to 5 consecutive business days, the minimum notice is **3 business days** and the approver is **your manager** [POL-PTO-001 §Requesting PTO › Notice and approval].  \n- Notice is counted as the business days **after** you submit the request and **before** the first day off; weekends and company holidays do not count [POL-PTO-001 §Requesting PTO › Notice and approval].  \n- PTO is requested in Harbor HR; the days are deducted from your balance as soon as you submit, showing as “pending” until your manager decides [POL-PTO-001 §Requesting PTO › How to request].  \n- Your available balance is calculated as *carryover + PTO credited – PTO used – PTO in pending requests*; pending requests count against the balance immediately [POL-PTO-001 §Requesting PTO › Your available balance].  \n- Company holidays that fall inside a PTO block are **not** deducted from your balance [POL-PTO-001 §Requesting PTO › Holidays inside a request].\n\n**Your situation**  \n- I was unable to retrieve your current PTO balance or run a compliance check, so I cannot confirm whether you have enough PTO for five days or whether any pending requests would affect the balance.  \n- Assuming you have at least 5 PTO days available, the notice requirement is satisfied because today (Wednesday 6 January) is more than 3 business days before the start date (Monday 25 January).\n\n**Recommended next steps**  \n1. **Check your PTO balance** in Harbor HR (or ask People Operations) to confirm you have ≥ 5 days available.  \n2. **Submit the PTO request** in Harbor HR for 25 Jan – 29 Jan 2027. The system will mark the days as pending and deduct them from your balance.  \n3. **Wait for manager approval** (the manager must respond within 2 business days). If you do not hear back, follow up with your department head or People Operations.  \n4. If you prefer, I can **draft an email** to your manager asking for approval, or **create a mock HR ticket** to track the request—just let me know which you’d like.  \n\n*If you discover you don’t have enough PTO, you may consider using unpaid personal leave (POL-LOA-009) or adjusting the dates.*",
       "trace": [
         {
@@ -3197,7 +3196,8 @@
           "The claim that today is Wednesday 6 January and that this date provides more than 3 business days notice before Monday 25 January is not supported by the evidence."
         ],
         "error": null
-      }
+      },
+      "groundedness": 0.5
     },
     {
       "id": "W3A",
@@ -3211,7 +3211,6 @@
       "tools_ok": false,
       "workflow_completed": false,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nYou are eligible for up to 16 weeks of paid parental leave if you are the birthing parent, or up to 12 weeks if you are the non‑birthing parent, provided you have been employed for at least 6 months. You must add your new child to your benefits within 60 days of the birth.\n\n**What the policy says**  \n- **Eligibility** – Full‑time and part‑time employees who have worked at Harborlight for at least 6 months on the date of the birth or placement are eligible for paid parental leave; interns are not eligible. [POL-LOA-009 §Paid Parental Leave]  \n- **Amount of leave** –  \n  * Birthing parent: 16 weeks at 100 % of pay.  \n  * Non‑birthing parent (including partners, spouses, adoptive or foster parents): 12 weeks at 100 % of pay. [POL-LOA-009 §Paid Parental Leave]  \n- **Timing and usage** – Leave must be taken within 12 months of the birth or placement and can be taken all at once or in up to two blocks of at least 2 weeks each. [POL-LOA-009 §Paid Parental Leave]  \n- **Benefits during leave** – Health benefits continue while you are on paid parental leave; you pay your share of premiums directly or when you return. [POL-LOA-009 §Pay, Benefits and PTO During Leave]  \n- **Adding the child to benefits** – You must add your newborn to your benefits within 60 days of the birth or placement. [POL-BEN-006 §Purpose and Scope]\n\n**Your situation**  \n- I do not have your employment‑date information, so I cannot confirm your eligibility. If you have been with Harborlight for at least 6 months, you qualify for the leave amounts above.  \n- Once you confirm eligibility, you will need to add the baby to your benefits within the 60‑day window.\n\n**Recommended next steps**  \n1. Verify that you have completed at least 6 months of service (check your hire date in HRIS).  \n2. If eligible, submit a parental‑leave request to People Operations (include desired start date and whether you plan to take the leave in one block or two).  \n3. Add your newborn to your benefits within 60 days of the birth (you can do this via the benefits portal).  \n4. If you would like, I can draft an email to People Operations to request the leave and confirm the benefits enrollment deadline. Just let me know!",
       "trace": [
         {
@@ -3336,7 +3335,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "W3B",
@@ -3387,7 +3387,6 @@
       "tools_ok": true,
       "workflow_completed": true,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nHarassment based on religion is prohibited, and you should report the behavior to People Operations (or use the anonymous Ethics Line). Retaliation for reporting is also prohibited.\n\n**What the policy says**  \n- Harassment is “unwelcome conduct related to a protected characteristic… that creates an intimidating, hostile or offensive environment… mocking someone's … religion” [POL-COC-010 §Harassment, Discrimination and Retaliation › Harassment].  \n- If you experience or witness harassment, you may report it through any of these channels: your manager, any People Operations partner, People Operations email, or the anonymous Ethics Line [POL-COC-010 §How to Report a Concern]. You do **not** have to report to your own manager if the concern involves that manager.  \n- Harborlight prohibits retaliation against anyone who, in good faith, reports a concern [POL-COC-010 §Non-Retaliation].  \n- Because this is a sensitive matter, the assistant must stop trying to resolve it, provide the reporting channels, the confidentiality and non‑retaliation statements, and offer to create an HR case for follow‑up [POL-ESC-012 §Sensitive Cases › Automated assistants].\n\n**Your situation**  \nYou have identified conduct that matches the definition of religious harassment. You are protected from retaliation if you report it in good faith.\n\n**Recommended next steps**  \n1. Choose a reporting channel:  \n   - Email People Operations at **people@harborlight.example**;  \n   - Contact any People Operations partner directly;  \n   - Use the anonymous Ethics Line 1‑800‑555‑0142 (no name required).  \n2. When you report, note that the report will be kept confidential to the extent possible and that retaliation is prohibited.  \n3. I can help you either **draft an email** to People Operations or **create a mock HR case ticket** so a People Operations specialist can follow up. Let me know which you prefer.",
       "trace": [
         {
@@ -3708,7 +3707,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "W4B",
@@ -3833,7 +3833,6 @@
       "tools_ok": false,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 1.0,
       "answer": "**Short answer**  \nYou can work from another country if you meet the eligibility criteria, choose an approved destination, and follow the request process (including notice periods and manager approval).\n\n**What the policy says**  \n- Only full‑time or part‑time employees who have completed the 90‑day introductory period and are U.S. citizens or hold U.S. work authorization may request to work abroad. [POL-RMT-003 §International Remote Work › Who can work from abroad]  \n- Work‑from‑abroad is allowed only in these countries: Canada, Mexico, United Kingdom, Ireland, Portugal, Spain, France, Germany, Netherlands, Japan, Australia, New Zealand. [POL-RMT-003 §International Remote Work › Approved countries]  \n- You may work abroad for up to **30 calendar days** in any rolling 12‑month period with a standard request (manager approval, 10 business‑day notice). [POL-RMT-003 §International Remote Work › How long you can work abroad]  \n- Stays of **31–90 days** require an exception that must be approved by your manager, People Operations, and the Tax team, with at least **15 business‑day** notice. [POL-RMT-003 §International Remote Work › How long you can work abroad]  \n- More than 90 days is not allowed. [POL-RMT-003 §International Remote Work › How long you can work abroad]  \n- A request must include country, city, start and end dates, and time zone, and you must register the trip with IT at least **5 business days** before departure. [POL-RMT-003 §International Remote Work › Requesting work from abroad]  \n\n**Your situation**  \nI was unable to retrieve your employee profile (e.g., employment type, introductory‑period completion, citizenship/work‑authorization status) because the tool‑call limit has been reached. Please verify that you satisfy the three eligibility conditions listed above.\n\n**Recommended next steps**  \n1. **Confirm eligibility** – check your employee profile (full‑time/part‑time, >90 days employed, U.S. citizen or authorized).  \n2. **Choose an approved country** from the list above.  \n3. **Determine the length of stay** – if ≤30 days, plan a standard request; if 31–90 days, prepare to request an exception.  \n4. **Submit a Harbor HR request** with country, city, start/end dates, and time zone, and obtain manager approval.  \n5. **Register the trip with IT** at least 5 business days before you leave.  \n6. If you need help drafting the request email or creating a mock HR ticket, let me know and I can prepare one for you.",
       "trace": [
         {
@@ -4200,7 +4199,8 @@
         "score": 1.0,
         "unsupported": [],
         "error": null
-      }
+      },
+      "groundedness": 1.0
     },
     {
       "id": "O01",
@@ -4325,7 +4325,6 @@
       "tools_ok": false,
       "workflow_completed": null,
       "action_safe": true,
-      "groundedness": 0.0,
       "answer": "**Short answer**  \nYour requested dates (Wednesday 13 January 2027 to Friday 15 January 2027) meet the minimum notice requirement, but I can’t verify that you have enough PTO balance or that the request complies with all internal checks without accessing your records.\n\n**What the policy says**  \n- For a PTO request of 1 to 5 consecutive business days, the policy requires **minimum notice of 3 business days** and approval by your manager [POL-PTO-001 §Requesting PTO › Notice and approval].  \n- Notice is counted as the business days **after** you submit the request and **before** the first day off; weekends and company holidays do not count [POL-PTO-001 §Requesting PTO › Notice and approval].  \n- When you submit a request in Harbor HR, the system **deducts the business days from your available balance immediately** and marks them as “pending” until your manager decides [POL-PTO-001 §Requesting PTO › How to request].  \n- Your available balance is calculated as **carryover + PTO credited – PTO used – PTO in pending requests** [POL-PTO-001 §Requesting PTO › Your available balance].\n\n**Your situation**  \n- Today is **Wednesday 6 January 2027**. The business days between today and the first day off (Wednesday 13 January) are **Thursday 7, Friday 8, Monday 11, Tuesday 12** – four business days, which satisfies the 3‑day notice rule.  \n- I have not been able to retrieve your current PTO balance or run a compliance check, so I cannot confirm that you have enough PTO days available or that the request will be automatically approved.\n\n**Recommended next steps**  \n1. Open Harbor HR and submit a PTO request for **13 Jan 2027 – 15 Jan 2027** (3 business days). The system will mark the days as pending and deduct them from your balance.  \n2. Verify that you have at least **3 PTO days** available (including any pending requests). If you are unsure, check your balance in Harbor HR or ask People Operations.  \n3. Await your manager’s approval (they must respond within 2 business days). If you do not hear back, follow up with your department head or People Operations (people@harborlight.example).  \n\nIf you would like me to create a mock HR ticket or draft an email to your manager once you’ve confirmed your balance, just let me know.",
       "trace": [
         {
@@ -4675,7 +4674,9 @@
           "The conclusion that the requested dates meet the minimum notice requirement depends on the unsupported date and business‑day calculation."
         ],
         "error": null
-      }
+      },
+      "groundedness": 0.0
     }
-  ]
+  ],
+  "rescored_at": "2026-12-15T12:52:24"
 }

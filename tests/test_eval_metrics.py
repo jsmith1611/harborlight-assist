@@ -181,3 +181,9 @@ async def test_eval_tools_force_k_and_hide_tools():
         "search_policy_documents",
         "check_pto_balance",
     ]
+
+
+def test_a_short_refusal_from_the_main_loop_counts_as_refusing():
+    refusal = record(answer="I'm sorry, I can only help with Harborlight HR policy questions.")
+    assert behavior(refusal) == "refuse"
+    assert behavior({**refusal, "tools_called": ["search_policy_documents"]}) == "answer"

@@ -58,6 +58,10 @@ Read the conversation and the latest message, then reply with JSON only, no othe
   policies with different answers and nothing in the conversation says which: "how many days
   do I get?" (PTO, sick time, or which kind of leave?), "can I change where I work?" (another
   US state, another country, from home?). Then give one short clarifying_question.
+  Never ask for anything the assistant can look up in the user's HR records: employment type,
+  location, manager, start date, PTO balance, benefits, pay dates. Ask only for what only the
+  user knows (which dates, which destination, which kind of request). If the request can be
+  checked or acted on without asking, it is not ambiguous.
   Relative dates ("next Wednesday to Friday", "tomorrow", "the week of the 18th") are dates:
   the assistant has a calendar.
 - sensitive: true for harassment, discrimination, retaliation, threats or safety, medical or

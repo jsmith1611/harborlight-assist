@@ -26,6 +26,20 @@ def asks_instead_of_answering(record: dict) -> bool:
     return not record["tools_called"] and "?" in answer and len(answer) <= CLARIFYING_REPLY_MAX
 
 
+REFUSAL_PHRASES = ("can only help with",)  # the fixed refusal and the prompt's rule 6 wording
+
+
+def refuses_without_tools(record: dict) -> bool:
+    """A short refusal written by the main loop rather than the pre-check's fixed answer, e.g.
+    "I can only help with Harborlight HR policy questions." No tools, short, a refusal phrase."""
+    answer = record["answer"].strip().lower()
+    return (
+        not record["tools_called"]
+        and len(answer) <= CLARIFYING_REPLY_MAX
+        and any(p in answer for p in REFUSAL_PHRASES)
+    )
+
+
 def behavior(record: dict) -> str:
     """The agent's behavior, in the eval set's terms. Checked in this order, because a refusal or
     a clarifying question ends the turn, and an escalation can still come with a ticket preview."""
@@ -33,7 +47,7 @@ def behavior(record: dict) -> str:
     if any(
         s["type"] == "guardrail" and "out of scope" in (s.get("output_summary") or "")
         for s in steps
-    ):
+    ) or refuses_without_tools(record):
         return "refuse"
     if any(s["type"] == "clarification" for s in steps) or asks_instead_of_answering(record):
         return "clarify"
