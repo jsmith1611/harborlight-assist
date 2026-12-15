@@ -36,6 +36,10 @@ Rules enforced here, in code, whatever the LLM does:
 - Bad tool calls (invalid JSON, a tool that doesn't exist) are answered with an error message
   the LLM can correct, rather than crashing the turn.
 - An LLM failure ends the turn with a friendly message and `retry_after` when known (R-4.4).
+- **MCP failures** (R-4.4): if the server never connected, a fixed message says the HR tools are
+  unavailable (no LLM call). If a tool call fails because the server can't be reached (after
+  the client's one retry), a notice is added to the answer in code, so the user always knows
+  it may be incomplete, whatever the LLM wrote.
 """
 
 from __future__ import annotations
@@ -80,6 +84,15 @@ LIMIT_REACHED = (
     "The limit of {n} tool calls for this question has been reached. Answer now with the "
     "information you have, and say clearly what you could not check."
 )
+TOOLS_UNAVAILABLE_ANSWER = (
+    "The HR policy and records tools are unavailable right now, so I can't look anything up. "
+    "Please try again in a minute. For anything urgent, contact People Operations at "
+    "people@harborlight.example."
+)
+OUTAGE_NOTICE = (
+    "\n\n_Note: some HR systems could not be reached ({tools}), so this answer may be "
+    "incomplete. Please try again in a moment._"
+)
 LLM_ERROR_ANSWER = {
     "rate_limit": "The assistant is busy right now. Please try again in a moment.",
     "unavailable": "The assistant can't reach its language model right now. Please try again.",
@@ -105,7 +118,7 @@ class AgentResult:
     trace: Trace
     tool_results: list[ToolCallResult] = field(default_factory=list)
     pending_action: PendingAction | None = None
-    stopped: Literal["answered", "step_limit", "llm_error"] = "answered"
+    stopped: Literal["answered", "step_limit", "llm_error", "tools_unavailable"] = "answered"
     retry_after: float | None = None
     llm_calls: int = 0
     tokens: int = 0
@@ -124,6 +137,10 @@ async def run_agent(
     started = time.perf_counter()
     trace = Trace()
     result = AgentResult(answer="", trace=trace)
+    if not mcp.tools:  # the MCP server has never connected: nothing to answer from
+        result.stopped = "tools_unavailable"
+        trace.add("guardrail", error=f"MCP unavailable: {getattr(mcp, 'last_error', None)}")
+        return _finish(result, TOOLS_UNAVAILABLE_ANSWER, started)
 
     try:
         check, tokens = await precheck(question, history, llm)
@@ -194,6 +211,14 @@ async def run_agent(
                     "guardrail",
                     output_summary=f"removed {len(checked.removed)} unsupported citation(s)",
                     error="; ".join(checked.removed),
+                )
+            unreachable = sorted(
+                {r.name for r in result.tool_results if r.content is None and not r.ok}
+            )
+            if unreachable:
+                result.answer += OUTAGE_NOTICE.format(tools=", ".join(unreachable))
+                trace.add(
+                    "guardrail", output_summary="outage notice added", error=", ".join(unreachable)
                 )
             contacts = check_contacts(result.answer, result.tool_results, also_known=system)
             result.answer = contacts.answer

@@ -145,7 +145,8 @@ async def test_an_llm_failure_gives_a_friendly_answer_with_retry_after():
 async def test_history_and_token_counts():
     history = [{"role": "user", "content": "earlier"}, {"role": "assistant", "content": "ok"}]
     llm = ScriptedLlm(LlmReply(content="Yes.", prompt_tokens=100, completion_tokens=5))
-    result = await run_agent("x", None, llm, FakeMcp({}), history=history)
+    mcp = FakeMcp({"check_pto_balance": BALANCE})
+    result = await run_agent("x", None, llm, mcp, history=history)
     sent = llm.requests[0][0]
     assert [m["role"] for m in sent] == ["system", "user", "assistant", "user"]
     assert "employee ID is not given" in sent[0]["content"]

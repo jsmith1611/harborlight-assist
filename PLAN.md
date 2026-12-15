@@ -78,8 +78,8 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] Query rewrite (R-3.2), done in the pre-check: turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
 - [x] Confirmation flow (`agent/actions.py`, explainer 12): pending actions keyed by a random action_id, single use, own employee, 600 s; only the Confirm path sends confirm=true (stricter than R-4.5: a chat "yes" makes a new preview). CLI asks y/N. Plus: requested-actions check (model wrote email and ticket itself) and weekday computed in compliance deadlines
 - [ ] Pin one OpenRouter host (`provider.order`, no fallbacks) if run-to-run variation hurts the demo or the eval: hosts don't all honour the seed
-- [ ] Trace recorder → response `trace[]` and JSON-lines log
-- [ ] Tests with a scripted fake LLM: workflow A and B sequences, MCP-down path, missing employee ID, ambiguous request
+- [x] Trace recorder → response `trace[]` and JSON-lines log (`agent/tracelog.py`, explainer 13; tokens never logged)
+- [x] Tests with a scripted fake LLM: workflow B sequence (real server, through Confirm), MCP down (never connected; killed mid-question), unknown and missing employee ID, empty search, ambiguous request (`tests/test_failures.py`, `tests/test_precheck.py`). Workflow A runs live; its scripted test comes with the eval's gold sequences
 
 ## Phase 5 — Web app & UI (1 day) · R-6
 - [ ] `/chat`, `/health`, `/demo-tasks`, static UI (vanilla HTML/JS, no build step)

@@ -4,6 +4,7 @@
 
 Prints each trace step, then the answer. If the agent prepared a ticket preview and you are at
 a terminal, it asks Confirm or Cancel, standing in for the app's buttons (agent/actions.py).
+Every question and Confirm/Cancel is logged to runtime/traces.jsonl (agent/tracelog.py).
 Reads the LLM settings and key from .env. Useful for trying prompts and for the demo before the
 web UI exists.
 """
@@ -23,6 +24,7 @@ from agent.actions import PendingActions
 from agent.llm import OpenAICompatibleLlm
 from agent.loop import run_agent
 from agent.mcp_client import McpConnection
+from agent.tracelog import log_action, log_turn
 
 
 async def main(question: str, employee_id: str | None, show_args: bool, model: str | None) -> int:
@@ -36,6 +38,7 @@ async def main(question: str, employee_id: str | None, show_args: bool, model: s
         started = time.perf_counter()
         result = await run_agent(question, employee_id, llm, mcp)
         seconds = time.perf_counter() - started
+        log_turn(result, question, employee_id, duration_ms=round(seconds * 1000))
         print_trace(result.trace.as_list(), show_args)
         print(f"\n{result.answer}\n")
         print(
@@ -76,6 +79,7 @@ async def ask_to_confirm(pending, employee_id: str | None, mcp: McpConnection) -
         print_trace(outcome.trace.as_list(), show_args=False)
     else:
         outcome = actions.cancel(action_id, employee_id)
+    log_action(outcome, action_id, employee_id)
     print(outcome.message)
 
 
