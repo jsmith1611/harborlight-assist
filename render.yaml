@@ -1,0 +1,42 @@
+# Render Blueprint for the live demo (R-7). Explained in docs/how-it-works/17-deploy.md.
+#
+# One free web service. The build installs the dependencies and builds the policy index, and
+# downloads the embedding model while doing so. Everything is kept inside the project folder,
+# because Render keeps only that folder between the build and the running service.
+services:
+  - type: web
+    name: harborlight-assist
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m rag.ingest --rebuild
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    # Deploys come only from CI, after the tests pass on main (the deploy hook, R-8.3).
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      # The model and tokenizer downloads land here during the build and are reused at runtime.
+      - key: FASTEMBED_CACHE_PATH
+        value: /opt/render/project/src/.cache/fastembed
+      - key: HF_HOME
+        value: /opt/render/project/src/.cache/huggingface
+      - key: LLM_PROVIDER
+        value: openrouter
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      # The secret: Render asks for it when the Blueprint is created. Never in this file.
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: EMBED_MODEL
+        value: BAAI/bge-small-en-v1.5
+      - key: RETRIEVAL_K
+        value: "5"
+      - key: MCP_TRANSPORT
+        value: stdio
+      - key: SEED
+        value: "42"
+      - key: REFERENCE_DATE
+        value: "2027-01-06"
+      - key: LOG_LEVEL
+        value: INFO
