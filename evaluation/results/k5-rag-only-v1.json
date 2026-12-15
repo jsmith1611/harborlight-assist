@@ -1,5 +1,5 @@
 {
-  "name": "k5-rag-only",
+  "name": "k5-rag-only-v1",
   "config": {
     "k": 5,
     "tools": "rag-only",

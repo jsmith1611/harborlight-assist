@@ -1,5 +1,5 @@
 {
-  "name": "k8-all",
+  "name": "k8-all-v1",
   "config": {
     "k": 8,
     "tools": "all",
