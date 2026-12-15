@@ -21,5 +21,6 @@ and how to show it in the demo. Together they feed `design-and-evaluation.md` an
 | 13 | [When things fail, and the trace log](13-failures-and-trace-log.md) | `agent/loop.py`, `agent/tracelog.py` |
 | 14 | [The web API: what the page and the grader call](14-web-api.md) | `app/main.py`, `app/sessions.py`, `app/citations.py` |
 | 15 | [The chat page](15-chat-page.md) | `app/static/`, `scripts/check_contrast.py` |
+| 16 | [Continuous integration](16-ci.md) | `.github/workflows/ci.yml` |
 
 Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).
