@@ -96,7 +96,7 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] Check memory stays under 512 MB (450 MB peak, reported by `/health`). Time the cold start and write it down in `deployed.md`
 
 ## Phase 7 — Evaluation (1–1.5 days) · R-9
-- [ ] Write the 26-item `eval_set.jsonl` with gold answers, gold doc_ids, expected tools and expected behavior
+- [x] Write the 26-item `eval_set.jsonl` (gold checked against the policy text, the real tools and the retriever; `tests/test_eval_set.py`) with gold answers, gold doc_ids, expected tools and expected behavior
 - [ ] `run_eval.py`: runs against local or deployed `/chat`, collects traces, computes metrics, LLM-as-judge for groundedness (fixed prompt, temp 0, seed)
 - [ ] Hand spot-check of about 5 items. Record where the judge and the human disagree
 - [ ] Ablations: k = 3/5/8, chunk size 200/350/500 (600 exceeds the 512-token model limit) plus a heading-blind fixed-window baseline, tools on vs off (RAG-only)
