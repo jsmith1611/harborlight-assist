@@ -1,0 +1,60 @@
+# Deployed app
+
+| | |
+|---|---|
+| **App** | https://harborlight-assist.onrender.com |
+| **Health** | https://harborlight-assist.onrender.com/health |
+| **Host** | Render, one free web service, built from [`render.yaml`](render.yaml) |
+| **Deploys** | Only from CI: after the tests pass on `main`, the `deploy` job calls Render's deploy hook ([explainer 16](docs/how-it-works/16-ci.md), [explainer 17](docs/how-it-works/17-deploy.md)) |
+
+All data is synthetic. Tickets and emails are mock: nothing is sent and no real HR system is
+contacted. The mock data resets when the service restarts, so Demo B's ticket is HR-1006 again.
+
+## Cold start: open /health first
+
+The free plan stops the service after about 15 minutes without traffic. Measured on
+15 December 2026, after 21 minutes idle:
+
+| Request | Time |
+|---|---|
+| First `/health` (wakes the service: container start, app start, MCP server start) | **51.3 s** |
+| Second `/health` | 0.2 s |
+| First question (also loads the embedding model) | 8.5 s |
+| Same question again | 4.4 s |
+
+So before a demo, open the health link and wait for `"status":"ok"`, then open the app.
+
+## Health check
+
+`/health` reports the MCP connection and its 8 tools, the index (189 chunks from 12 documents),
+the LLM configuration, the container's memory and the deployed commit (`version`).
+`status` is `ok` only when all of them are in place.
+
+## Measured on the live service
+
+Deployed version `e430065`, 15 December 2026. Times are end to end, from a client.
+
+| Check | Result |
+|---|---|
+| Demo A (E1004, Lisbon 1 Feb–14 Mar 2027) | needs an exception; 14.3 s and 18.0 s on two runs |
+| Demo B (E1007, Wed 13–Fri 15 Jan 2027, email and ticket) | allowed, all 5 tools; 17.4 s, 14.1 s, 10.3 s, 8.8 s |
+| Confirm on Demo B's preview | Mock ticket HR-1006 created |
+| Other questions (warm) | 4.4–8.8 s |
+| CI deploy hook, merge to live | 139 s from the hook call to the new version answering |
+
+## Memory
+
+The free plan allows 512 MB for the whole container. The free plan has no memory graph, so
+`/health` reports the container's own figures ([`app/memory.py`](app/memory.py)).
+
+| Point | Memory |
+|---|---|
+| Just after deploy (before any question) | 266 MB |
+| After the two demos and two more Demo B runs | 449 MB (peak 450 MB) |
+| After three more questions | 449 MB (peak 450 MB): stable |
+
+The jump comes from loading the embedding model and Chroma's working set on the first search.
+It then stays flat. The margin is about 60 MB. The figure is the container total Render checks,
+which also counts some file cache the system can give back under pressure. If it ever ran out,
+Render would restart the service; the first thing to try would be limiting ONNX Runtime's
+threads in the embedder.
