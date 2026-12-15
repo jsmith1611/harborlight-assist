@@ -32,7 +32,10 @@ BASE_URLS = {
 }
 KEY_VARS = {"groq": "GROQ_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
 DEFAULT_PROVIDER = "openrouter"
-DEFAULT_MODELS = {"groq": "openai/gpt-oss-120b", "openrouter": "z-ai/glm-5.3:free"}
+DEFAULT_MODELS = {
+    "groq": "openai/gpt-oss-120b",
+    "openrouter": "nvidia/nemotron-3-ultra-550b-a55b:free",
+}
 
 
 @dataclass
