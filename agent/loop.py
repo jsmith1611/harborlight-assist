@@ -24,6 +24,9 @@ Rules enforced here, in code, whatever the LLM does:
 - **Retrieve before answering** (rubric: RAG in every task): if the LLM tries to answer with
   policy citations or a compliance result but hasn't retrieved any policy text, it is sent back
   once to retrieve it. A clarifying question or an out-of-scope reply has neither, so it passes.
+- **Own records only**: a tool call with another employee's ID is refused (agent/guardrails.py).
+- **Citation check**: citations in the final answer that no tool result supports are removed and
+  reported in the trace (agent/guardrails.py).
 - Bad tool calls (invalid JSON, a tool that doesn't exist) are answered with an error message
   the LLM can correct, rather than crashing the turn.
 - An LLM failure ends the turn with a friendly message and `retry_after` when known (R-4.4).
@@ -38,6 +41,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Literal
 
+from agent.guardrails import check_citations, check_employee_scope, supported_citations
 from agent.llm import Llm, LlmError
 from agent.mcp_client import McpConnection, ToolCallResult
 from agent.prompts import system_prompt
@@ -88,6 +92,7 @@ class AgentResult:
     retry_after: float | None = None
     llm_calls: int = 0
     tokens: int = 0
+    citations_removed: list[str] = field(default_factory=list)  # for the eval
 
 
 async def run_agent(
@@ -129,6 +134,14 @@ async def run_agent(
                 messages.append({"role": "assistant", "content": result.answer})
                 messages.append({"role": "system", "content": RETRIEVE_FIRST})
                 continue
+            checked = check_citations(result.answer, supported_citations(result.tool_results))
+            result.answer, result.citations_removed = checked.answer, checked.removed
+            if checked.removed:
+                trace.add(
+                    "guardrail",
+                    output_summary=f"removed {len(checked.removed)} unsupported citation(s)",
+                    error="; ".join(checked.removed),
+                )
             ms = round((time.perf_counter() - started) * 1000)
             trace.add(
                 "final", output_summary=f"answer, {len(result.answer)} characters", duration_ms=ms
@@ -155,7 +168,7 @@ async def run_agent(
                 trace.add("tool_call", tool=call.name, error="not run: tool-call limit reached")
             else:
                 calls_left -= 1
-                output = await _run_tool(call.name, call.arguments, mcp, result)
+                output = await _run_tool(call.name, call.arguments, mcp, result, employee_id)
             messages.append(
                 {"role": "tool", "tool_call_id": call.id, "content": json.dumps(output)}
             )
@@ -174,7 +187,11 @@ def _answers_without_policy_text(result: AgentResult) -> bool:
 
 
 async def _run_tool(
-    name: str, raw_arguments: str, mcp: McpConnection, result: AgentResult
+    name: str,
+    raw_arguments: str,
+    mcp: McpConnection,
+    result: AgentResult,
+    employee_id: str | None,
 ) -> dict[str, Any]:
     """Run one tool call for the LLM; return what the LLM gets to see."""
     trace = result.trace
@@ -188,6 +205,10 @@ async def _run_tool(
     if name not in {t.name for t in mcp.tools}:
         trace.add("tool_call", tool=name, args=arguments, error="unknown tool")
         return {"error": f"There is no tool named {name!r}."}
+    refused = check_employee_scope(arguments, employee_id)
+    if refused:
+        trace.add("guardrail", tool=name, args=arguments, error=refused)
+        return {"error": refused}
 
     if name in HIDDEN_ARGUMENTS:  # the ticket gate: the LLM can only ever ask for a preview
         for hidden in HIDDEN_ARGUMENTS[name]:

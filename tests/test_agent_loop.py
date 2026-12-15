@@ -235,8 +235,10 @@ async def test_a_clarifying_question_is_not_sent_back():
 async def test_the_check_fires_only_once():
     llm = ScriptedLlm("Yes [POL-PTO-001 §Accrual].", "Yes [POL-PTO-001 §Accrual].")
     result = await run_agent("How does accrual work?", "E1007", llm, retrieval_mcp())
-    assert result.answer == "Yes [POL-PTO-001 §Accrual]." and result.llm_calls == 2
-    assert [s["type"] for s in result.trace.as_list()] == ["guardrail", "final"]
+    assert result.llm_calls == 2
+    # Sent back once; then the citation it never retrieved is removed by the citation check.
+    assert result.answer == "Yes." and result.citations_removed == ["[POL-PTO-001 §Accrual]"]
+    assert [s["type"] for s in result.trace.as_list()] == ["guardrail", "guardrail", "final"]
 
 
 async def test_no_check_after_retrieval():
