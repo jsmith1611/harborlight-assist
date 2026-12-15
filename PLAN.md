@@ -66,14 +66,20 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] pytest: stdio discovery lists 8 tools, a tool call on E1001, error cases (unknown employee, missing confirm)
 
 ## Phase 4 — Agent orchestrator (1.5–2 days) · R-3.5, R-4
-- [ ] `mcp_client.py`: a long-lived stdio `mcp.Client` started in the FastAPI lifespan, plus a reconnect supervisor (on `MCPError` "Connection closed", -32000) and a health check via `list_tools(cache_mode="bypass")` (protocol 2026-07-28 removed `ping`). Proven in `scripts/spikes/mcp_stdio/`
-- [ ] Convert MCP `list_tools` schemas → OpenAI tool schemas (discovered at runtime, not hard-coded)
-- [ ] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
-- [ ] System prompt: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
-- [ ] Guardrails: pre-check (out-of-scope / ambiguous → refuse or clarify), post-check (claims with no citation → mark or regenerate), confirmation gate enforced in code (the LLM cannot get around it)
-- [ ] Query rewrite (R-3.2): turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
-- [ ] Trace recorder → response `trace[]` and JSON-lines log
-- [ ] Tests with a scripted fake LLM: workflow A and B sequences, MCP-down path, missing employee ID, ambiguous request
+- [x] `mcp_client.py`: a long-lived stdio `mcp.Client` started in the FastAPI lifespan, plus a reconnect supervisor (on `MCPError` "Connection closed", -32000) and a health check via `list_tools(cache_mode="bypass")` (protocol 2026-07-28 removed `ping`). Proven in `scripts/spikes/mcp_stdio/`. Done as `agent/mcp_client.py` (supervisor task; wiring into the lifespan comes with `app/main.py`)
+- [x] Convert MCP `list_tools` schemas → OpenAI tool schemas (discovered at runtime, not hard-coded)
+- [x] Tool-calling loop: max 8 steps, temperature 0, per-tool timeout, retry once
+- [x] **Decision (14 Dec): OpenRouter for every LLM call.** Groq's free tier (8,000 tokens/min, 100 requests/day, measured) allows about 25 questions a day; the eval needs well over 100. OpenRouter free models allow 20 requests/min and, after a one-time $10 credit purchase, 1,000 requests/day, so each call stays free. The brief allows OpenRouter and free providers. Groq stays available through `LLM_PROVIDER=groq`. Explain the $10 in `design-and-evaluation.md`
+- [x] Pick the free model (14 Dec): **Nemotron 3 Ultra** (`nvidia/nemotron-3-ultra-550b-a55b:free`). GLM 5.3 and Gemma 4 31B were refused with "rate-limited upstream, shared pool" (their hosts were overloaded for all free users). Nemotron got Demo A and B right, with citations, in 23–25 s (Groq gpt-oss-120b: 5.5 s). Retest GLM 5.3 as the second choice. Watch latency: it goes into the eval's p50/p95
+- [x] **Model switch (14 Dec): `openai/gpt-oss-120b` (paid) on OpenRouter.** Demo B in 10.7 s against 43–58 s on Nemotron, for $0.0014 a question (measured). Whole project estimated under $1; the key's credit limit is $3 so a mistake can't cost more. Nemotron stays the free fallback (one line in `.env`). gpt-oss writes citations in 【】 brackets and once cited a tool instead of a section: the citation post-check must handle both
+- [x] System prompt (`agent/prompts.py`, explainer 09) plus a retrieve-before-answering check in the loop: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
+- [x] Guardrails in code (`agent/guardrails.py`, explainer 10): own-employee-ID check, citation post-check (format repair, unsupported citations removed and counted), confirmation gate (done in step 2)
+- [x] Pre-check (`agent/precheck.py`, explainer 11): one tool-less LLM call → out of scope (refused in code), ambiguous (one question, no tools), sensitive (escalation, wins over the rest), plus the query rewrite. Contact-details check added to the guardrails after a made-up Ethics Line number
+- [x] Query rewrite (R-3.2), done in the pre-check: turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
+- [x] Confirmation flow (`agent/actions.py`, explainer 12): pending actions keyed by a random action_id, single use, own employee, 600 s; only the Confirm path sends confirm=true (stricter than R-4.5: a chat "yes" makes a new preview). CLI asks y/N. Plus: requested-actions check (model wrote email and ticket itself) and weekday computed in compliance deadlines
+- [ ] Pin one OpenRouter host (`provider.order`, no fallbacks) if run-to-run variation hurts the demo or the eval: hosts don't all honour the seed
+- [x] Trace recorder → response `trace[]` and JSON-lines log (`agent/tracelog.py`, explainer 13; tokens never logged)
+- [x] Tests with a scripted fake LLM: workflow B sequence (real server, through Confirm), MCP down (never connected; killed mid-question), unknown and missing employee ID, empty search, ambiguous request (`tests/test_failures.py`, `tests/test_precheck.py`). Workflow A runs live; its scripted test comes with the eval's gold sequences
 
 ## Phase 5 — Web app & UI (1 day) · R-6
 - [ ] `/chat`, `/health`, `/demo-tasks`, static UI (vanilla HTML/JS, no build step)
@@ -132,7 +138,8 @@ Script (~9 min):
 | Risk | Mitigation |
 |---|---|
 | Render 512 MB RAM limit | fastembed (ONNX) rather than torch, small model, one worker. Fallback: FAISS in place of Chroma |
-| Free-tier LLM rate limits during eval | Throttle and retry with backoff, cache judge results, OpenRouter fallback |
+| Free-tier LLM rate limits during eval | OpenRouter with the one-time $10 credit (1,000 requests/day), throttle to under 20 requests/min, cache judge results |
+| A free OpenRouter model is withdrawn | The model is one env var (`LLM_MODEL`); keep a tested second choice |
 | LLM skips tools or makes up citations | Strict system prompt, citation post-check, tool-required intents, fake-LLM tests for the control flow |
 | stdio subprocess dies on host | Supervisor that reconnects, `/health` shows degraded, graceful fallback message |
 | Cold start during demo/grading | Warm-up step in the demo and documented in deployed.md. Optional external uptime ping |

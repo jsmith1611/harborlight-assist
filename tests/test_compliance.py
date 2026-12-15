@@ -350,3 +350,12 @@ def test_rule_cites_a_section_that_states_it(rule_id):
 def test_the_holiday_file_matches_the_corpus_calendar():
     assert Path(REPO_ROOT / "mock_data" / "holidays.json").exists()
     assert calendar.holidays[date(2027, 1, 18)] == "Martin Luther King Jr. Day"
+
+
+def test_deadlines_carry_the_weekday_worked_out_in_code():
+    # The LLM once wrote "Saturday 7 January 2027"; the tool now gives the day itself.
+    from mcp_server.compliance import Deadline
+
+    assert Deadline(what="Submit", by=date(2027, 1, 7)).model_dump()["day"] == (
+        "Thursday 7 January 2027"
+    )
