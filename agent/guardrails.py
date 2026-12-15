@@ -3,6 +3,7 @@
     check_employee_scope(arguments, "E1007")  → an error message, or None if the call may run
     supported_citations(tool_results)         → the sections the tools actually returned
     check_citations(answer, supported)        → CitationCheck(answer, kept, removed)
+    check_contacts(answer, tool_results, also_known) → ContactCheck(answer, removed)
 
 **Employee scope.** The user picks who they are in the app (R-4.6). Tools that take an
 employee_id may only be called with that ID, so a question like "what is E1004's balance?"
@@ -14,10 +15,17 @@ citation that doesn't is removed and reported in the trace, and counted by the e
 (citation accuracy). Citing a parent or child of a returned section is accepted: having read
 "Accrual › Carryover", citing "Accrual" is fair. Format slips are repaired first; gpt-oss writes
 citations as 【[POL-PTO-001 §Accrual]】.
+
+**Contact details.** Every phone number and email address in an answer must appear in a tool
+result (or the system prompt). Seen live: in a harassment case the model gave the Ethics Line
+as 555-123-4567; the policy says 1-800-555-0142. A wrong reporting number is the worst kind of
+made-up fact, and contact details can be checked exactly, so an unknown one is replaced with a
+pointer to the policy and reported in the trace.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -116,3 +124,49 @@ def _is_supported(doc_id: str, section: str, supported: set[tuple[str, str]]) ->
         if path[:shorter] == known[:shorter]:  # same section, or a parent or child of it
             return True
     return False
+
+
+_SEP = r"[\s.\-\u2010-\u2015]"  # space, dot, hyphen or a look-alike hyphen
+PHONE = re.compile(
+    rf"(?<![\w-])(?:\+?1{_SEP}?)?(?:\(\d{{3}}\)\s?|\d{{3}}{_SEP})\d{{3}}{_SEP}\d{{4}}(?![\w-])"
+)
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+UNVERIFIED_CONTACT = "(contact details not verified: see the policy)"
+
+
+@dataclass
+class ContactCheck:
+    answer: str
+    removed: list[str] = field(default_factory=list)
+
+
+def check_contacts(
+    answer: str, tool_results: list[ToolCallResult], also_known: str = ""
+) -> ContactCheck:
+    """Replace phone numbers and emails that no tool result (or `also_known`) contains."""
+    known_text = also_known + " ".join(
+        json.dumps(r.content, ensure_ascii=False) for r in tool_results if r.content
+    )
+    known_phones = {_digits(m.group()) for m in PHONE.finditer(known_text)}
+    known_emails = {m.group().lower() for m in EMAIL.finditer(known_text)}
+    check = ContactCheck(answer="")
+
+    def phone(match: re.Match[str]) -> str:
+        if _digits(match.group()) in known_phones:
+            return match.group()
+        check.removed.append(match.group())
+        return UNVERIFIED_CONTACT
+
+    def email(match: re.Match[str]) -> str:
+        if match.group().lower().rstrip(".") in known_emails:
+            return match.group()
+        check.removed.append(match.group())
+        return UNVERIFIED_CONTACT
+
+    check.answer = EMAIL.sub(email, PHONE.sub(phone, answer))
+    return check
+
+
+def _digits(phone: str) -> str:
+    """The last 10 digits: 1-800-555-0142, (800) 555-0142 and 800.555.0142 are the same."""
+    return re.sub(r"\D", "", phone)[-10:]

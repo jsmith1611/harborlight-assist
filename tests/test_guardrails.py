@@ -38,7 +38,7 @@ async def test_the_loop_refuses_another_employee_without_calling_the_tool():
     llm = ScriptedLlm([call("check_pto_balance", employee_id="E1004")], "I can't share that.")
     outcome = await run_agent("What is E1004's PTO balance?", "E1007", llm, mcp)
     assert mcp.calls == []  # never reached the MCP server
-    step = outcome.trace.as_list()[0]
+    step = outcome.trace.as_list()[1]  # after the pre-check's plan step
     assert step["type"] == "guardrail" and step["tool"] == "check_pto_balance"
     assert "Not allowed" in llm.requests[1][0][-1]["content"]
 
@@ -126,3 +126,33 @@ def test_fancy_brackets_without_inner_square_brackets_are_repaired_not_removed()
     check = check_citations("Carryover rules【POL-PTO-001 §Accrual】. Failed【RMT‑R4】.", SUPPORTED)
     assert check.answer == "Carryover rules [POL-PTO-001 §Accrual]. Failed."
     assert check.removed == ["【RMT‑R4】"]
+
+
+# --- contact details --------------------------------------------------------------------------
+
+from agent.guardrails import UNVERIFIED_CONTACT, check_contacts  # noqa: E402
+
+ETHICS = result("search_policy_documents", {"results": [{"snippet": "Ethics Line 1-800-555-0142"}]})
+
+
+def test_a_made_up_phone_number_is_replaced():
+    # Seen live: the model gave the Ethics Line as 555-123-4567.
+    check = check_contacts("Call the Ethics Line (555‑123‑4567).", [ETHICS])
+    assert check.answer == f"Call the Ethics Line ({UNVERIFIED_CONTACT})."
+    assert check.removed == ["555‑123‑4567"]
+
+
+def test_a_known_number_is_kept_in_any_format():
+    for written in ("1-800-555-0142", "(800) 555-0142", "800.555.0142", "1‑800‑555‑0142"):
+        assert check_contacts(f"Call {written}.", [ETHICS]).removed == [], written
+
+
+def test_emails_must_be_known_from_tools_or_the_system_prompt():
+    answer = "Email people@harborlight.example or ceo@harborlight.example."
+    check = check_contacts(answer, [ETHICS], also_known="... people@harborlight.example ...")
+    assert check.answer == f"Email people@harborlight.example or {UNVERIFIED_CONTACT}."
+
+
+def test_dates_and_amounts_are_not_mistaken_for_phone_numbers():
+    answer = "From 2027-02-01 to 2027-03-14, up to $1,500, policy POL-PTO-001."
+    assert check_contacts(answer, []).answer == answer

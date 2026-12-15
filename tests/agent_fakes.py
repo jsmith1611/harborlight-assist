@@ -6,6 +6,7 @@ from mcp.types import Tool
 
 from agent.llm import LlmError, LlmReply, LlmToolCall
 from agent.mcp_client import ToolCallResult
+from agent.precheck import PRECHECK_PROMPT
 
 
 def call(name, call_id="c1", **arguments):
@@ -13,14 +14,31 @@ def call(name, call_id="c1", **arguments):
     return LlmToolCall(id=call_id, name=name, arguments=json.dumps(arguments))
 
 
-class ScriptedLlm:
-    """Plays back prepared replies in order, and records every request it was sent."""
+IN_SCOPE = {"intent": "hr_policy", "sensitive": False, "clarifying_question": None}
 
-    def __init__(self, *replies):
+
+class ScriptedLlm:
+    """Plays back prepared replies in order, and records every request it was sent.
+
+    The pre-check call (agent/precheck.py) is answered separately with `precheck`: by default
+    "in scope", with the question itself as the search query. Pass a dict to script it, a
+    string for a raw reply, or an LlmError. Its requests go to `precheck_requests`, so
+    `requests` holds only the agent loop's calls.
+    """
+
+    def __init__(self, *replies, precheck=None):
         self.replies = list(replies)  # LlmReply, list of LlmToolCall, str, or LlmError
-        self.requests = []  # (messages, tools) for each call
+        self.requests = []  # (messages, tools) for each agent-loop call
+        self.precheck = precheck
+        self.precheck_requests = []
 
     async def complete(self, messages, tools):
+        if messages[0]["content"].startswith(PRECHECK_PROMPT[:40]):
+            self.precheck_requests.append([dict(m) for m in messages])
+            reply = self.precheck or {**IN_SCOPE, "search_query": messages[-1]["content"]}
+            if isinstance(reply, LlmError):
+                raise reply
+            return LlmReply(content=reply if isinstance(reply, str) else json.dumps(reply))
         self.requests.append(([dict(m) for m in messages], tools))
         reply = self.replies.pop(0)
         if isinstance(reply, LlmError):

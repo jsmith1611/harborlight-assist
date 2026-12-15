@@ -74,8 +74,9 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] **Model switch (14 Dec): `openai/gpt-oss-120b` (paid) on OpenRouter.** Demo B in 10.7 s against 43–58 s on Nemotron, for $0.0014 a question (measured). Whole project estimated under $1; the key's credit limit is $3 so a mistake can't cost more. Nemotron stays the free fallback (one line in `.env`). gpt-oss writes citations in 【】 brackets and once cited a tool instead of a section: the citation post-check must handle both
 - [x] System prompt (`agent/prompts.py`, explainer 09) plus a retrieve-before-answering check in the loop: grounding rules, citation format, "Policy says / Recommended next steps" layout, how to handle sensitive topics, injection hygiene
 - [x] Guardrails in code (`agent/guardrails.py`, explainer 10): own-employee-ID check, citation post-check (format repair, unsupported citations removed and counted), confirmation gate (done in step 2)
-- [ ] Pre-check: out-of-scope / ambiguous → refuse or clarify, before the agent loop
-- [ ] Query rewrite (R-3.2): turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
+- [x] Pre-check (`agent/precheck.py`, explainer 11): one tool-less LLM call → out of scope (refused in code), ambiguous (one question, no tools), sensitive (escalation, wins over the rest), plus the query rewrite. Contact-details check added to the guardrails after a made-up Ethics Line number
+- [x] Query rewrite (R-3.2), done in the pre-check: turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
+- [ ] Pin one OpenRouter host (`provider.order`, no fallbacks) if run-to-run variation hurts the demo or the eval: hosts don't all honour the seed
 - [ ] Trace recorder → response `trace[]` and JSON-lines log
 - [ ] Tests with a scripted fake LLM: workflow A and B sequences, MCP-down path, missing employee ID, ambiguous request
 

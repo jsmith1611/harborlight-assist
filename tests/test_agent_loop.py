@@ -26,7 +26,7 @@ async def test_answer_without_tools():
     llm = ScriptedLlm("Hello! Ask me about HR policy.")
     result = await run_agent("hi", "E1007", llm, FakeMcp({"check_pto_balance": BALANCE}))
     assert result.answer == "Hello! Ask me about HR policy."
-    assert [s["type"] for s in result.trace.as_list()] == ["final"]
+    assert [s["type"] for s in result.trace.as_list()] == ["plan", "final"]
     system = llm.requests[0][0][0]["content"]
     assert "Wednesday 6 January 2027" in system and "E1007" in system
 
@@ -40,9 +40,9 @@ async def test_tool_result_is_fed_back_to_the_llm():
     assert tool_messages(second_request) == [BALANCE]
     assert second_request[-2]["tool_calls"][0]["function"]["name"] == "check_pto_balance"
     steps = result.trace.as_list()
-    assert [s["type"] for s in steps] == ["tool_call", "tool_result", "final"]
-    assert steps[1]["output_summary"] == "6.67 days available"
-    assert result.answer == "You have 6.67 days." and result.llm_calls == 2
+    assert [s["type"] for s in steps] == ["plan", "tool_call", "tool_result", "final"]
+    assert steps[2]["output_summary"] == "6.67 days available"
+    assert result.answer == "You have 6.67 days." and result.llm_calls == 3  # with pre-check
 
 
 async def test_several_tool_calls_in_one_reply():
@@ -131,7 +131,7 @@ async def test_a_tool_failure_reaches_the_llm_and_the_trace():
     llm = ScriptedLlm([call("check_pto_balance", employee_id="E1007")], "I couldn't check.")
     result = await run_agent("x", "E1007", llm, FakeMcp({"check_pto_balance": down}))
     assert tool_messages(llm.requests[1][0]) == [{"error": "MCP_UNAVAILABLE: down"}]
-    assert result.trace.as_list()[1]["error"] == "MCP_UNAVAILABLE: down"
+    assert result.trace.as_list()[2]["error"] == "MCP_UNAVAILABLE: down"
 
 
 async def test_an_llm_failure_gives_a_friendly_answer_with_retry_after():
@@ -220,7 +220,9 @@ async def test_answer_without_policy_text_is_sent_back_once():
     result = await run_agent("Can I take Friday off?", "E1007", llm, retrieval_mcp())
     assert result.answer.startswith("Allowed [POL-PTO-001")
     types = [s["type"] for s in result.trace.as_list()]
-    assert types == ["tool_call", "tool_result", "guardrail", "tool_call", "tool_result", "final"]
+    assert types == [
+        "plan", "tool_call", "tool_result", "guardrail", "tool_call", "tool_result", "final"
+    ]
     sent_back = llm.requests[2][0][-1]
     assert sent_back["role"] == "system" and "not retrieved any policy text" in sent_back["content"]
 
@@ -229,16 +231,17 @@ async def test_a_clarifying_question_is_not_sent_back():
     llm = ScriptedLlm("Which dates would you like to take off?")
     result = await run_agent("Can I take some time off?", "E1007", llm, retrieval_mcp())
     assert result.answer == "Which dates would you like to take off?"
-    assert [s["type"] for s in result.trace.as_list()] == ["final"]
+    assert [s["type"] for s in result.trace.as_list()] == ["plan", "final"]
 
 
 async def test_the_check_fires_only_once():
     llm = ScriptedLlm("Yes [POL-PTO-001 §Accrual].", "Yes [POL-PTO-001 §Accrual].")
     result = await run_agent("How does accrual work?", "E1007", llm, retrieval_mcp())
-    assert result.llm_calls == 2
+    assert result.llm_calls == 3  # pre-check + answer + answer after being sent back
     # Sent back once; then the citation it never retrieved is removed by the citation check.
     assert result.answer == "Yes." and result.citations_removed == ["[POL-PTO-001 §Accrual]"]
-    assert [s["type"] for s in result.trace.as_list()] == ["guardrail", "guardrail", "final"]
+    types = [s["type"] for s in result.trace.as_list()]
+    assert types == ["plan", "guardrail", "guardrail", "final"]
 
 
 async def test_no_check_after_retrieval():
@@ -248,3 +251,11 @@ async def test_no_check_after_retrieval():
     )
     result = await run_agent("How much notice for PTO?", "E1007", llm, retrieval_mcp())
     assert "guardrail" not in [s["type"] for s in result.trace.as_list()]
+
+
+async def test_an_unverified_phone_number_in_the_answer_is_replaced():
+    llm = ScriptedLlm([call("search_policy_documents", query="ethics line")], "Call 555-123-4567.")
+    result = await run_agent("How do I report?", "E1007", llm, retrieval_mcp())
+    assert "555-123-4567" not in result.answer
+    step = [s for s in result.trace.as_list() if s["type"] == "guardrail"][0]
+    assert step["output_summary"] == "replaced 1 unverified contact detail(s)"

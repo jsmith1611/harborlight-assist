@@ -7,6 +7,7 @@
 
 One turn:
 
+    pre-check (agent/precheck.py): out of scope → refuse; ambiguous → ask; else continue
     messages = [system prompt, user question]
     loop:
         reply = LLM(messages, tools)
@@ -27,6 +28,8 @@ Rules enforced here, in code, whatever the LLM does:
 - **Own records only**: a tool call with another employee's ID is refused (agent/guardrails.py).
 - **Citation check**: citations in the final answer that no tool result supports are removed and
   reported in the trace (agent/guardrails.py).
+- **Contact check**: phone numbers and emails in the final answer that no tool result contains
+  are replaced and reported in the trace (agent/guardrails.py).
 - Bad tool calls (invalid JSON, a tool that doesn't exist) are answered with an error message
   the LLM can correct, rather than crashing the turn.
 - An LLM failure ends the turn with a friendly message and `retry_after` when known (R-4.4).
@@ -41,10 +44,16 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Literal
 
-from agent.guardrails import check_citations, check_employee_scope, supported_citations
+from agent.guardrails import (
+    check_citations,
+    check_contacts,
+    check_employee_scope,
+    supported_citations,
+)
 from agent.llm import Llm, LlmError
 from agent.mcp_client import McpConnection, ToolCallResult
-from agent.prompts import system_prompt
+from agent.precheck import OUT_OF_SCOPE_ANSWER, PreCheck, precheck
+from agent.prompts import precheck_note, system_prompt
 from agent.tools import HIDDEN_ARGUMENTS, to_llm_tools
 from agent.trace import Trace, summarize
 
@@ -93,6 +102,7 @@ class AgentResult:
     llm_calls: int = 0
     tokens: int = 0
     citations_removed: list[str] = field(default_factory=list)  # for the eval
+    precheck: PreCheck | None = None
 
 
 async def run_agent(
@@ -106,9 +116,29 @@ async def run_agent(
     started = time.perf_counter()
     trace = Trace()
     result = AgentResult(answer="", trace=trace)
+
+    try:
+        check, tokens = await precheck(question, history, llm)
+    except LlmError as e:
+        return _llm_failed(result, e)
+    result.precheck, result.llm_calls, result.tokens = check, 1, tokens
+    if check is None:
+        trace.add("guardrail", output_summary="pre-check reply unreadable; continuing without it")
+    elif check.sensitive:  # wins over the rest: never brush off or question a sensitive matter
+        trace.add("escalation", output_summary="sensitive: POL-ESC-012 procedure")
+    elif check.intent == "out_of_scope":
+        trace.add("guardrail", output_summary="out of scope: refused without running the agent")
+        return _finish(result, OUT_OF_SCOPE_ANSWER, started)
+    elif check.intent == "ambiguous":
+        trace.add("clarification", output_summary=check.clarifying_question)
+        return _finish(result, check.clarifying_question or "", started)
+    if check:
+        trace.add("plan", output_summary=f"search query: {check.search_query}")
+
     tools = to_llm_tools(mcp.tools)
+    system = system_prompt(today, employee_id) + (precheck_note(check) if check else "")
     messages: list[dict[str, Any]] = [
-        {"role": "system", "content": system_prompt(today, employee_id)},
+        {"role": "system", "content": system},
         *(history or []),
         {"role": "user", "content": question},
     ]
@@ -119,10 +149,7 @@ async def run_agent(
         try:
             reply = await llm.complete(messages, tools if calls_left > 0 else None)
         except LlmError as e:
-            result.answer = LLM_ERROR_ANSWER[e.kind]
-            result.stopped, result.retry_after = "llm_error", e.retry_after
-            trace.add("final", error=f"LLM {e.kind}: {e.message}")
-            return result
+            return _llm_failed(result, e)
         result.llm_calls += 1
         result.tokens += reply.prompt_tokens + reply.completion_tokens
 
@@ -141,6 +168,14 @@ async def run_agent(
                     "guardrail",
                     output_summary=f"removed {len(checked.removed)} unsupported citation(s)",
                     error="; ".join(checked.removed),
+                )
+            contacts = check_contacts(result.answer, result.tool_results, also_known=system)
+            result.answer = contacts.answer
+            if contacts.removed:
+                trace.add(
+                    "guardrail",
+                    output_summary=f"replaced {len(contacts.removed)} unverified contact detail(s)",
+                    error="; ".join(contacts.removed),
                 )
             ms = round((time.perf_counter() - started) * 1000)
             trace.add(
@@ -175,6 +210,21 @@ async def run_agent(
         if calls_left == 0:
             result.stopped = "step_limit"
             messages.append({"role": "system", "content": LIMIT_REACHED.format(n=MAX_TOOL_CALLS)})
+
+
+def _finish(result: AgentResult, answer: str, started: float) -> AgentResult:
+    """End the turn with an answer written in code (refusal or clarifying question)."""
+    result.answer = answer
+    ms = round((time.perf_counter() - started) * 1000)
+    result.trace.add("final", output_summary=f"answer, {len(answer)} characters", duration_ms=ms)
+    return result
+
+
+def _llm_failed(result: AgentResult, e: LlmError) -> AgentResult:
+    result.answer = LLM_ERROR_ANSWER[e.kind]
+    result.stopped, result.retry_after = "llm_error", e.retry_after
+    result.trace.add("final", error=f"LLM {e.kind}: {e.message}")
+    return result
 
 
 def _answers_without_policy_text(result: AgentResult) -> bool:

@@ -57,8 +57,9 @@ async def test_demo_b_sequence(index_path, tmp_path, monkeypatch):
     top_hit = result.tool_results[0].content["results"][0]["citation"]
     assert top_hit.startswith("[POL-PTO-001")
     assert steps == [
+        ("plan", None, "search query: Can I take next Wed to Fri off?"),
         ("tool_call", "search_policy_documents", None),
-        ("tool_result", "search_policy_documents", steps[1][2]),
+        ("tool_result", "search_policy_documents", steps[2][2]),
         ("tool_call", "check_policy_compliance", None),
         ("tool_result", "check_policy_compliance", "allowed"),
         ("tool_call", "check_pto_balance", None),

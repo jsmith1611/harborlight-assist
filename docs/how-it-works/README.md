@@ -16,5 +16,6 @@ and how to show it in the demo. Together they feed `design-and-evaluation.md` an
 | 8 | [The agent loop: the LLM decides, the tools do, the code enforces](08-agent-loop.md) | `agent/loop.py`, `agent/llm.py`, `agent/tools.py`, `agent/trace.py` |
 | 9 | [The system prompt: how the agent is told to work, and what code checks](09-system-prompt.md) | `agent/prompts.py`, `agent/loop.py` |
 | 10 | [Guardrails: rules checked in code](10-guardrails.md) | `agent/guardrails.py`, `agent/loop.py` |
+| 11 | [The pre-check: refuse, ask, escalate, or go ahead](11-precheck.md) | `agent/precheck.py` |
 
 Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).

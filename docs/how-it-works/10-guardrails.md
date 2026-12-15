@@ -15,6 +15,7 @@ time one fires, the trace gets a `guardrail` step, so it is visible in the UI an
 | Retrieve before answering | final answer | sends the model back once if it answers from policy without retrieved text (page 9) |
 | **Own records only** | every tool call | refuses a call with another employee's ID |
 | **Citation check** | final answer | repairs citation format, removes citations no tool result supports |
+| **Contact check** | final answer | replaces phone numbers and emails no tool result contains |
 
 ## Own records only
 
@@ -54,6 +55,23 @@ evaluation uses for the citation-accuracy metric.
 `【POL-…】` instead, *valid* citations were removed, leaving an answer with none. The fix and a
 test for that exact form came from that run. The lesson for the demo: format repair must run
 before the check, and each live format seen gets a test.
+
+## The contact check
+
+Seen live: in a harassment case the model gave the Ethics Line as **555-123-4567**. The policy
+says **1-800-555-0142**. It was under "Recommended next steps", which carries no citation, so the
+citation check couldn't catch it. A wrong reporting number in a harassment case is about the
+worst made-up fact possible, and contact details can be checked exactly. So every phone number
+and email address in the answer must appear in a tool result (or the system prompt, which names
+people@harborlight.example); otherwise it is replaced with "(contact details not verified: see
+the policy)" and the trace records it. Numbers are compared by their last 10 digits, so
+1-800-555-0142, (800) 555-0142 and 800.555.0142 all match. The prompt now also says to retrieve
+POL-ESC-012 › How to Raise a Case for sensitive matters; after that, the live answer gave the
+right number.
+
+Why not check every number in the answer? Dates and amounts are already covered: the prompt says
+to use the compliance tool's numbers exactly, and the evaluation checks them against gold
+answers. Contact details are the case where one wrong value sends someone to the wrong place.
 
 ## How to show it in the demo
 
