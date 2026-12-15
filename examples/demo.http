@@ -1,0 +1,42 @@
+# Harborlight Assist: rerun both demo tasks without the UI (R-6.4).
+# Works with the VS Code "REST Client" extension or JetBrains HTTP client.
+# Set @base to the deployed URL (see deployed.md) or a local run (uvicorn app.main:app).
+
+@base = http://127.0.0.1:8000
+
+### 1. Health first: also wakes the service after a cold start
+GET {{base}}/health
+
+### 2. The demo questions, as the UI sends them
+GET {{base}}/demo-tasks
+
+### 3. Demo A: E1004 asks to work from Lisbon for six weeks (needs an exception)
+POST {{base}}/chat
+Content-Type: application/json
+
+{
+  "employee_id": "E1004",
+  "message": "I want to work from Lisbon from 1 February to 14 March. Is that allowed, and what do I need to do?"
+}
+
+### 4. Demo B: E1007 asks for next Wednesday to Friday off, with an email and a ticket
+# The response's pending_action.action_id is used in step 5.
+POST {{base}}/chat
+Content-Type: application/json
+
+{
+  "employee_id": "E1007",
+  "message": "Can I take next Wednesday to Friday off? If so, draft an email to my manager and open a ticket for it."
+}
+
+### 5. Confirm the ticket preview from step 4 (replace ACTION_ID). Creates mock ticket HR-1006.
+POST {{base}}/actions/ACTION_ID/confirm
+Content-Type: application/json
+
+{ "employee_id": "E1007" }
+
+### 6. Out of scope: refused without running the agent
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "employee_id": "E1007", "message": "Write me a poem about cats." }

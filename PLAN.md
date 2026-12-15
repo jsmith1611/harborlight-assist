@@ -83,10 +83,10 @@ Sat 9 – Sun 10 Jan as buffer.
 
 ## Phase 5 — Web app & UI (1 day) · R-6
 - [x] `/chat`, `/health`, `/demo-tasks`, `/employees`, `/actions/{id}/confirm|cancel`, sessions, citations with snippets (`app/`, explainer 14). Calendar added to the system prompt after a live weekday mistake
-- [ ] Static UI (vanilla HTML/JS, no build step)
-- [ ] UI: persona dropdown, Demo A and Demo B buttons, message list, citations with snippets, collapsible trace (tool, args, output, duration), Confirm/Cancel for pending actions
-- [ ] Contrast check by calculation (AA) and keyboard navigation
-- [ ] `examples/*.http` and curl scripts for both demo tasks
+- [x] Static UI (vanilla HTML/JS, no build step): `app/static/`, explainer 15
+- [x] UI: persona dropdown, Demo A and Demo B buttons, message list, citations with snippets, collapsible trace (tool, args, output, duration), Confirm/Cancel for pending actions
+- [x] Contrast check by calculation (AA, 20 pairs, light and dark; `scripts/check_contrast.py`, also a test) and keyboard navigation (checked in Chrome)
+- [x] `examples/demo.http` and `examples/demo.sh` for both demo tasks (run live)
 - [x] App startup test (`/health` returns 200, MCP connected, 8 tools, index stats) and Demo B over HTTP through Confirm (`tests/test_app.py`)
 
 ## Phase 6 — CI/CD & deployment (½–1 day) · R-7, R-8
