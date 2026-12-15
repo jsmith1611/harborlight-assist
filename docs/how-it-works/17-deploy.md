@@ -46,8 +46,13 @@ Measured locally (Windows) with Demo A once and Demo B twice:
 | **Total** | **256 MB** | **~437 MB** |
 
 The MCP server grows on the first question, when the embedding model loads. This leaves about
-75 MB to spare, so the Render dashboard's memory graph is checked after deploying (Linux numbers
-differ a little). If it is too close, the first thing to try is limiting ONNX Runtime threads.
+75 MB to spare. If it is too close, the first thing to try is limiting ONNX Runtime threads.
+
+**Measuring it on Render.** The free plan has no memory graph, so `/health` reports it:
+`memory: {current_mb, peak_mb, limit_mb}` ([`app/memory.py`](../../app/memory.py)). Linux keeps
+the whole container's memory (app plus MCP server) in its cgroup files, and that total is what
+the 512 MB limit is checked against. Reading two small files needs no extra package. Off Linux
+the value is `null`. The figures measured on Render are in `deployed.md`.
 
 ## Cold start
 

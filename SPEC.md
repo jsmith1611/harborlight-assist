@@ -141,7 +141,7 @@ separate service later.
 ### R-6 Web application
 - **R-6.1** MUST have a chat UI at `/`: message list, persona selector, **two "Run demo task" buttons** (A and B), a collapsible trace panel per answer, a citations list with snippets, and Confirm/Cancel for pending actions.
 - **R-6.2** `POST /chat` with body `{message, employee_id?, session_id?}` returns `{answer, citations[], trace[], pending_action?, escalated: bool, latency_ms, session_id}`. A pending action carries an `action_id` (never the server's confirmation token). Confirm and Cancel are `POST /actions/{action_id}/confirm` and `/cancel` with `{employee_id}`: confirming is a button, not a chat message (changed 14 Dec, see docs/how-it-works/12 and 14).
-- **R-6.3** `GET /health` returns `{status, mcp:{connected, tools:[...]}, index:{chunks, docs}, llm:{provider, model, configured}, version}`.
+- **R-6.3** `GET /health` returns `{status, mcp:{connected, tools:[...]}, index:{chunks, docs}, llm:{provider, model, configured}, memory:{current_mb, peak_mb, limit_mb} (Linux only, else null), version}`.
 - **R-6.4** SHOULD include `GET /demo-tasks` (canned prompts) and `examples/*.http` / `curl` scripts so the grader can rerun both demos.
 - **R-6.5** SHOULD meet WCAG 2.x AA contrast (text ≥4.5:1, UI/focus ≥3:1), checked by calculation, with keyboard-navigable controls.
 
