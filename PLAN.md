@@ -97,7 +97,7 @@ Sat 9 – Sun 10 Jan as buffer.
 
 ## Phase 7 — Evaluation (1–1.5 days) · R-9
 - [x] Write the 26-item `eval_set.jsonl` (gold checked against the policy text, the real tools and the retriever; `tests/test_eval_set.py`) with gold answers, gold doc_ids, expected tools and expected behavior
-- [ ] `run_eval.py`: runs against local or deployed `/chat`, collects traces, computes metrics, LLM-as-judge for groundedness (fixed prompt, temp 0, seed)
+- [x] `run_eval.py` (in-process with the real MCP server, so the judge sees full tool outputs and ablations can change k and tools; deployed latency via the bench): runs against local or deployed `/chat`, collects traces, computes metrics, LLM-as-judge for groundedness (fixed prompt, temp 0, seed)
 - [ ] Hand spot-check of about 5 items. Record where the judge and the human disagree
 - [ ] Ablations: k = 3/5/8, chunk size 200/350/500 (600 exceeds the 512-token model limit) plus a heading-blind fixed-window baseline, tools on vs off (RAG-only)
 - [ ] `scripts/latency_bench.py`: 15 queries, warm p50/p95, plus cold runs after the service has been idle >15 min

@@ -1,7 +1,28 @@
 # Evaluation
 
-`eval_set.jsonl` holds the 26 test questions (R-9.1), one JSON object per line. The runner and
-results come in the next steps, with an explainer in `docs/how-it-works/`.
+`eval_set.jsonl` holds the 26 test questions (R-9.1), one JSON object per line.
+
+## Running it
+
+Needs the LLM key in `.env` (the real model answers and judges). One run of 26 items takes about
+5 minutes and costs about $0.05.
+
+```bash
+python -m evaluation.run_eval                    # baseline: k=5, all tools
+python -m evaluation.run_eval --k 3              # ablation: search depth 3 (also --k 8)
+python -m evaluation.run_eval --tools rag-only   # ablation: policy search only, no data tools
+python -m evaluation.run_eval --only W1A,S01 --no-judge   # quick partial run
+```
+
+Each run writes `results/<name>.json` (every item: answer, tools, citations, tool outputs,
+scores, the judge's verdict) and rebuilds `results/summary.md` from all runs.
+
+| File | What it does |
+|---|---|
+| `run_eval.py` | Runs each question through the agent (in-process, real MCP server, real LLM), saves the results |
+| `metrics.py` | Scoring, no LLM: behavior, key facts, citation precision/recall, tools, workflows, safety, latency |
+| `judge.py` | Groundedness: an LLM checks the answer against the tool outputs, fixed rubric, temperature 0 |
+
 
 | Group | Items | What it tests |
 |---|---|---|
