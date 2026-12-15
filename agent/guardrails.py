@@ -33,12 +33,15 @@ from typing import Any
 from agent.mcp_client import ToolCallResult
 
 CITATION = re.compile(r"\[(POL-[A-Z]{3}-\d{3}) §([^\]]+)\]")
+# The same, with the space before it, so a removed citation takes its space along and nothing
+# else in the answer is touched.
+CITATION_WITH_SPACE = re.compile(r"[ \t]?" + CITATION.pattern)
 # 【...】 holding a citation becomes the plain citation; any other 【...】 (e.g. 【tool result】)
 # is not a citation of policy text and is removed.
 FANCY_WITH_CITATION = re.compile(r"【\s*\[?(POL-[A-Z]{3}-\d{3} §[^\]】]+?)\]?\s*】")
-FANCY_OTHER = re.compile(r"\s?【[^】]*】")
+FANCY_OTHER = re.compile(r"[ \t]?【[^】]*】")
 # [check_policy_compliance alternatives]: a tool name in brackets is not a policy citation.
-TOOL_NAME_IN_BRACKETS = re.compile(r"\s?\[[a-z]+(?:_[a-z]+)+\b[^\]]*\](?!\()")
+TOOL_NAME_IN_BRACKETS = re.compile(r"[ \t]?\[[a-z]+(?:_[a-z]+)+\b[^\]]*\](?!\()")
 # Models sometimes write the IDs with look-alike hyphens: POL‑SEC‑005 (U+2011).
 POLICY_ID_HYPHENS = re.compile(r"POL[‐-―−]([A-Z]{3})[‐-―−](\d{3})")
 SEPARATOR = " › "
@@ -103,14 +106,12 @@ def check_citations(answer: str, supported: set[tuple[str, str]]) -> CitationChe
     def keep_or_remove(match: re.Match[str]) -> str:
         doc_id, section = match.group(1), match.group(2).strip()
         if _is_supported(doc_id, section, supported):
-            check.kept.append(match.group())
+            check.kept.append(match.group().strip())
             return match.group()
-        check.removed.append(match.group())
+        check.removed.append(match.group().strip())
         return ""
 
-    text = CITATION.sub(keep_or_remove, text)
-    text = re.sub(r"(?<=\S)[ \t]{2,}(?=\S)", " ", text)  # double spaces inside a line
-    check.answer = re.sub(r"[ \t]+([.,;:])", r"\1", text)  # no space left before punctuation
+    check.answer = CITATION_WITH_SPACE.sub(keep_or_remove, text)
     return check
 
 

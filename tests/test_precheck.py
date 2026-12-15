@@ -122,3 +122,9 @@ def test_sensitive_must_be_a_real_true():
 def test_parse_rejects_unusable_replies(text):
     with pytest.raises(ValueError):
         parse(text)
+
+
+def test_parse_keeps_only_known_actions():
+    check = parse('{"intent": "hr_policy", "search_query": "x", "actions": ["email", "dance"]}')
+    assert check.actions == {"email"}
+    assert parse('{"intent": "hr_policy", "search_query": "x"}').actions == set()

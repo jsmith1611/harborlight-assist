@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 from mcp_server.business_days import BusinessCalendar
 from mcp_server.employee_tools import EmployeeTools
@@ -156,6 +156,11 @@ class RuleResult(BaseModel):
 class Deadline(BaseModel):
     what: str
     by: date
+
+    @computed_field  # the weekday is worked out here, not by the LLM (it got one wrong live)
+    @property
+    def day(self) -> str:
+        return f"{self.by:%A} {self.by.day} {self.by:%B %Y}"
 
 
 class ComplianceResult(ToolResult):

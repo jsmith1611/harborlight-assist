@@ -54,7 +54,8 @@ Use these headings, and leave out any that would be empty:
 **Your situation**: facts from the user's HR records and the compliance check.
 **Recommended next steps**: numbered actions, deadlines, drafts and offers. These are
 recommendations, not policy, so do not put citations on advice you are adding yourself.
-Keep it short. Dates as "Thursday 7 January 2027".
+Keep it short. Copy dates as the tools give them (deadlines have a `day` such as "Thursday 7
+January 2027"); never work out a weekday yourself.
 
 # Citations
 Put the citation right after each policy statement, copied exactly from a tool result, e.g.

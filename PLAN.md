@@ -76,6 +76,7 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] Guardrails in code (`agent/guardrails.py`, explainer 10): own-employee-ID check, citation post-check (format repair, unsupported citations removed and counted), confirmation gate (done in step 2)
 - [x] Pre-check (`agent/precheck.py`, explainer 11): one tool-less LLM call → out of scope (refused in code), ambiguous (one question, no tools), sensitive (escalation, wins over the rest), plus the query rewrite. Contact-details check added to the guardrails after a made-up Ethics Line number
 - [x] Query rewrite (R-3.2), done in the pre-check: turn the user's question into a standalone search query using the conversation and employee context, before calling the retriever (moved from Phase 2). Off-topic detection lives in the pre-check: the retriever's 0.60 threshold is only a noise floor
+- [x] Confirmation flow (`agent/actions.py`, explainer 12): pending actions keyed by a random action_id, single use, own employee, 600 s; only the Confirm path sends confirm=true (stricter than R-4.5: a chat "yes" makes a new preview). CLI asks y/N. Plus: requested-actions check (model wrote email and ticket itself) and weekday computed in compliance deadlines
 - [ ] Pin one OpenRouter host (`provider.order`, no fallbacks) if run-to-run variation hurts the demo or the eval: hosts don't all honour the seed
 - [ ] Trace recorder → response `trace[]` and JSON-lines log
 - [ ] Tests with a scripted fake LLM: workflow A and B sequences, MCP-down path, missing employee ID, ambiguous request

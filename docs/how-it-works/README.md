@@ -17,5 +17,6 @@ and how to show it in the demo. Together they feed `design-and-evaluation.md` an
 | 9 | [The system prompt: how the agent is told to work, and what code checks](09-system-prompt.md) | `agent/prompts.py`, `agent/loop.py` |
 | 10 | [Guardrails: rules checked in code](10-guardrails.md) | `agent/guardrails.py`, `agent/loop.py` |
 | 11 | [The pre-check: refuse, ask, escalate, or go ahead](11-precheck.md) | `agent/precheck.py` |
+| 12 | [The confirmation flow: only a person's click creates a ticket](12-confirmation-flow.md) | `agent/actions.py` |
 
 Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).

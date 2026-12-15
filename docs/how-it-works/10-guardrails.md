@@ -13,6 +13,7 @@ time one fires, the trace gets a `guardrail` step, so it is visible in the UI an
 | Ticket gate | every ticket call | forces a preview; the token never reaches the model (page 8) |
 | Tool-call limit | every tool call | at most 8 per question (page 8) |
 | Retrieve before answering | final answer | sends the model back once if it answers from policy without retrieved text (page 9) |
+| Requested actions use the tools | final answer | sends the model back once if it wrote a requested email or ticket itself (page 12) |
 | **Own records only** | every tool call | refuses a call with another employee's ID |
 | **Citation check** | final answer | repairs citation format, removes citations no tool result supports |
 | **Contact check** | final answer | replaces phone numbers and emails no tool result contains |
@@ -50,6 +51,10 @@ evaluation uses for the citation-accuracy metric.
   the model may repeat the mistake. Removing is instant and certain; the trace records it.
 - *Mark the statement instead of removing the citation*, e.g. "(unverified)". Noisier for the
   user. Possible later if the eval shows many removals.
+
+Each removal takes the space before it along and nothing else: the answer's other text is left
+exactly as written. (A first version tidied spacing everywhere and turned "Note: ..." into
+"Note:..."; a test now checks that untouched text stays untouched.)
 
 **A bug the live test caught:** the first version only repaired `【[…]】`. When the model wrote
 `【POL-…】` instead, *valid* citations were removed, leaving an answer with none. The fix and a

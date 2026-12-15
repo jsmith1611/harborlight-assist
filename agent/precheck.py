@@ -5,6 +5,7 @@
     check.sensitive            # harassment, medical, crisis... → escalation procedure
     check.clarifying_question  # when ambiguous: the one question to ask
     check.search_query         # the question rewritten as a standalone search query (R-3.2)
+    check.actions              # what the user asked for: {"email", "ticket"}
 
 What the loop does with it:
 - out_of_scope → a fixed refusal; the agent loop doesn't run (no tools, no cost).
@@ -44,7 +45,8 @@ Read the conversation and the latest message, then reply with JSON only, no othe
 {"intent": "hr_policy" | "out_of_scope" | "ambiguous",
   "sensitive": true | false,
   "clarifying_question": string or null,
-  "search_query": string}
+  "search_query": string,
+  "actions": list of "email" and/or "ticket"}
 
 - intent "hr_policy": anything the assistant can help with, including general policy questions
   and greetings that ask about HR. Prefer this when in doubt.
@@ -55,6 +57,8 @@ Read the conversation and the latest message, then reply with JSON only, no othe
   for working abroad, no amount for an expense. Then give one short clarifying_question.
 - sensitive: true for harassment, discrimination, retaliation, threats or safety, medical or
   health information, accommodations, or a personal crisis.
+- actions: what the user explicitly asks the assistant to produce: "email" for an email draft,
+  "ticket" for an HR ticket or case. Empty if they only ask a question.
 - search_query: the latest message rewritten as a standalone search query for the policy
   text, using the conversation for missing context (e.g. "what about 10 days?" → "PTO notice
   and approval for 10 consecutive days"). Name the topic and the rules asked about; leave out
@@ -76,6 +80,7 @@ class PreCheck:
     sensitive: bool
     clarifying_question: str | None
     search_query: str
+    actions: frozenset[str] = frozenset()
 
 
 async def precheck(
@@ -116,6 +121,7 @@ def parse(text: str) -> PreCheck:
         sensitive=data.get("sensitive") is True,
         clarifying_question=question,
         search_query=str(data.get("search_query") or "").strip(),
+        actions=frozenset(a for a in data.get("actions") or [] if a in ("email", "ticket")),
     )
 
 

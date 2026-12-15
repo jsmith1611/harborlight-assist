@@ -259,3 +259,59 @@ async def test_an_unverified_phone_number_in_the_answer_is_replaced():
     assert "555-123-4567" not in result.answer
     step = [s for s in result.trace.as_list() if s["type"] == "guardrail"][0]
     assert step["output_summary"] == "replaced 1 unverified contact detail(s)"
+
+
+# --- requested actions use the tools ----------------------------------------------------------
+
+DRAFT = {"error": None, "draft": {"to_name": "Casey Morgan"}}
+
+
+def actions_mcp(outcome="allowed"):
+    return FakeMcp(
+        {
+            "search_policy_documents": SEARCH,
+            "check_policy_compliance": {"error": None, "outcome": outcome, "rule_results": []},
+            "draft_hr_email": DRAFT,
+        }
+    )
+
+
+def asked_for(*actions):
+    return {"intent": "hr_policy", "sensitive": False, "search_query": "PTO", "actions": actions}
+
+
+async def test_a_requested_email_written_by_the_model_is_sent_back_to_the_tool():
+    llm = ScriptedLlm(
+        [call("search_policy_documents", query="PTO")],
+        "Allowed. Here is your email: Hi Casey, ...",  # wrote it itself
+        [call("draft_hr_email", "c2", employee_id="E1007", recipient="manager")],
+        "Allowed. The draft to Casey Morgan is below.",
+        precheck=asked_for("email"),
+    )
+    result = await run_agent("Can I? Draft an email.", "E1007", llm, actions_mcp())
+    guardrails = [s for s in result.trace.as_list() if s["type"] == "guardrail"]
+    assert [g["output_summary"] for g in guardrails] == ["asked for email; sent back"]
+    assert "Call draft_hr_email now" in llm.requests[2][0][-1]["content"]
+    assert result.answer == "Allowed. The draft to Casey Morgan is below."
+
+
+async def test_no_actions_are_pushed_when_the_request_is_not_allowed():
+    llm = ScriptedLlm(
+        [call("search_policy_documents", query="PTO"), call("check_policy_compliance", "c2")],
+        "Sorry, that isn't allowed.",
+        precheck=asked_for("email", "ticket"),
+    )
+    result = await run_agent("Can I? Email and ticket.", "E1007", llm, actions_mcp("not_allowed"))
+    assert "guardrail" not in [s["type"] for s in result.trace.as_list()]
+
+
+async def test_the_actions_check_fires_only_once():
+    llm = ScriptedLlm(
+        [call("search_policy_documents", query="PTO")],
+        "Here is your email: ...",
+        "Here is your email again: ...",
+        precheck=asked_for("email"),
+    )
+    result = await run_agent("Draft an email.", "E1007", llm, actions_mcp())
+    # pre-check, search call, first answer, answer after being sent back
+    assert result.answer == "Here is your email again: ..." and result.llm_calls == 4

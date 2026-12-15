@@ -2,8 +2,10 @@
 
     python -m agent "Can I take next Wednesday to Friday off?" --employee E1007
 
-Prints each trace step, then the answer and any pending ticket preview. Reads the LLM settings
-and key from .env. Useful for trying prompts and for the demo before the web UI exists.
+Prints each trace step, then the answer. If the agent prepared a ticket preview and you are at
+a terminal, it asks Confirm or Cancel, standing in for the app's buttons (agent/actions.py).
+Reads the LLM settings and key from .env. Useful for trying prompts and for the demo before the
+web UI exists.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ import time
 
 from dotenv import load_dotenv
 
+from agent.actions import PendingActions
 from agent.llm import OpenAICompatibleLlm
 from agent.loop import run_agent
 from agent.mcp_client import McpConnection
@@ -33,10 +36,21 @@ async def main(question: str, employee_id: str | None, show_args: bool, model: s
         started = time.perf_counter()
         result = await run_agent(question, employee_id, llm, mcp)
         seconds = time.perf_counter() - started
+        print_trace(result.trace.as_list(), show_args)
+        print(f"\n{result.answer}\n")
+        print(
+            f"{seconds:.1f} s, {result.llm_calls} LLM calls, {result.tokens} tokens, "
+            f"{result.stopped}"
+        )
+        if result.pending_action:
+            await ask_to_confirm(result.pending_action, employee_id, mcp)
     finally:
         await mcp.stop()
+    return 0
 
-    for n, step in enumerate(result.trace.as_list(), 1):
+
+def print_trace(steps: list[dict], show_args: bool, start: int = 1) -> None:
+    for n, step in enumerate(steps, start):
         line = f"{n:>2}. {step['type']:<12} {step.get('tool') or ''}"
         if step.get("output_summary"):
             line += f"  → {step['output_summary']}"
@@ -45,13 +59,24 @@ async def main(question: str, employee_id: str | None, show_args: bool, model: s
         print(line)
         if show_args and step.get("args"):
             print(f"      args: {json.dumps(step['args'])}")
-    print(f"\n{result.answer}\n")
-    if result.pending_action:
-        print(f"Pending (needs Confirm): {json.dumps(result.pending_action.preview)}")
-    print(
-        f"{seconds:.1f} s, {result.llm_calls} LLM calls, {result.tokens} tokens, {result.stopped}"
-    )
-    return 0
+
+
+async def ask_to_confirm(pending, employee_id: str | None, mcp: McpConnection) -> None:
+    """The terminal's stand-in for the app's Confirm / Cancel buttons."""
+    print(f"\nTicket preview: {json.dumps(pending.preview)}")
+    if not sys.stdin.isatty():
+        print("(not a terminal: left unconfirmed)")
+        return
+    actions = PendingActions()
+    action_id = actions.add(pending, employee_id)
+    # input() blocks, so it runs in a thread: the MCP connection's supervisor keeps running.
+    answer = await asyncio.to_thread(input, "Create this mock ticket? [y/N] ")
+    if answer.strip().lower() in ("y", "yes"):
+        outcome = await actions.confirm(action_id, employee_id, mcp)
+        print_trace(outcome.trace.as_list(), show_args=False)
+    else:
+        outcome = actions.cancel(action_id, employee_id)
+    print(outcome.message)
 
 
 if __name__ == "__main__":

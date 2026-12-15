@@ -11,8 +11,11 @@ message and replies with JSON:
 
 ```json
 {"intent": "hr_policy", "sensitive": false, "clarifying_question": null,
- "search_query": "PTO notice and approval for 3 consecutive days"}
+ "search_query": "PTO notice and approval for 3 consecutive days", "actions": ["email"]}
 ```
+
+`actions` lists what the user asked the assistant to produce (an email draft, a ticket). The loop
+uses it to make sure those are made by the tools, not written by the model (page 12).
 
 | Result | What happens | Trace |
 |---|---|---|

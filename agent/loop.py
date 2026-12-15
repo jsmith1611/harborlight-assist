@@ -25,6 +25,9 @@ Rules enforced here, in code, whatever the LLM does:
 - **Retrieve before answering** (rubric: RAG in every task): if the LLM tries to answer with
   policy citations or a compliance result but hasn't retrieved any policy text, it is sent back
   once to retrieve it. A clarifying question or an out-of-scope reply has neither, so it passes.
+- **Requested actions use the tools**: if the user asked for an email or a ticket (pre-check)
+  and the answer arrives without draft_hr_email / create_mock_hr_ticket having run, the LLM is
+  sent back once to use them. Seen live: asked for both, it wrote them itself in the answer.
 - **Own records only**: a tool call with another employee's ID is refused (agent/guardrails.py).
 - **Citation check**: citations in the final answer that no tool result supports are removed and
   reported in the trace (agent/guardrails.py).
@@ -61,6 +64,11 @@ MAX_TOOL_CALLS = 8
 REFERENCE_DATE = date.fromisoformat(os.getenv("REFERENCE_DATE", "2027-01-06"))
 TICKET_TOOL = "create_mock_hr_ticket"
 RETRIEVAL_TOOLS = {"search_policy_documents", "get_policy_section"}
+
+ACTION_TOOLS = {"email": "draft_hr_email", "ticket": "create_mock_hr_ticket"}
+USE_ACTION_TOOLS = (
+    "The user asked for {what}. Call {tools} now instead of writing it yourself, then answer again."
+)
 
 RETRIEVE_FIRST = (
     "You have not retrieved any policy text yet. Retrieve the policy sections your answer "
@@ -144,6 +152,7 @@ async def run_agent(
     ]
     calls_left = MAX_TOOL_CALLS
     sent_back = False  # the retrieve-first check fires at most once per question
+    actions_sent_back = False  # so does the requested-actions check
 
     while True:
         try:
@@ -160,6 +169,23 @@ async def run_agent(
                 trace.add("guardrail", output_summary="no policy text retrieved; sent back once")
                 messages.append({"role": "assistant", "content": result.answer})
                 messages.append({"role": "system", "content": RETRIEVE_FIRST})
+                continue
+            missing = _missing_actions(check, result)
+            if missing and not actions_sent_back and calls_left > 0:
+                actions_sent_back = True
+                trace.add("guardrail", output_summary=f"asked for {', '.join(missing)}; sent back")
+                messages.append({"role": "assistant", "content": result.answer})
+                messages.append(
+                    {
+                        "role": "system",
+                        "content": USE_ACTION_TOOLS.format(
+                            what=" and ".join(
+                                f"a {a} draft" if a == "email" else "a ticket" for a in missing
+                            ),
+                            tools=" and ".join(ACTION_TOOLS[a] for a in missing),
+                        ),
+                    }
+                )
                 continue
             checked = check_citations(result.answer, supported_citations(result.tool_results))
             result.answer, result.citations_removed = checked.answer, checked.removed
@@ -225,6 +251,20 @@ def _llm_failed(result: AgentResult, e: LlmError) -> AgentResult:
     result.stopped, result.retry_after = "llm_error", e.retry_after
     result.trace.add("final", error=f"LLM {e.kind}: {e.message}")
     return result
+
+
+def _missing_actions(check: PreCheck | None, result: AgentResult) -> list[str]:
+    """Actions the user asked for whose tool hasn't run. None when the request isn't allowed."""
+    if not check or not check.actions:
+        return []
+    used = {r.name for r in result.tool_results}
+    refused = any(
+        r.name == "check_policy_compliance" and (r.content or {}).get("outcome") == "not_allowed"
+        for r in result.tool_results
+    )
+    if refused:
+        return []
+    return sorted(a for a in check.actions if ACTION_TOOLS[a] not in used)
 
 
 def _answers_without_policy_text(result: AgentResult) -> bool:

@@ -156,3 +156,8 @@ def test_emails_must_be_known_from_tools_or_the_system_prompt():
 def test_dates_and_amounts_are_not_mistaken_for_phone_numbers():
     answer = "From 2027-02-01 to 2027-03-14, up to $1,500, policy POL-PTO-001."
     assert check_contacts(answer, []).answer == answer
+
+
+def test_text_without_citation_problems_is_left_exactly_as_it_was():
+    answer = "Note: ...  two spaces, a list:\n- item ; odd spacing , kept."
+    assert check_citations(answer, SUPPORTED).answer == answer

@@ -1,6 +1,10 @@
 """Demo B end to end with the real MCP server and a scripted LLM playing the gold sequence
-(SPEC §Demo task B): policy search → compliance check → balance → email draft → ticket preview."""
+(SPEC §Demo task B): policy search → compliance check → balance → email draft → ticket preview,
+then the user's Confirm creates HR-1006."""
 
+import json
+
+from agent.actions import PendingActions
 from agent.loop import run_agent
 from agent.mcp_client import McpConnection
 from tests.agent_fakes import ScriptedLlm, call
@@ -50,6 +54,10 @@ async def test_demo_b_sequence(index_path, tmp_path, monkeypatch):
     assert await mcp.start()
     try:
         result = await run_agent("Can I take next Wed to Fri off?", "E1007", llm, mcp)
+        assert not (tmp_path / "tickets.json").exists()  # nothing created without Confirm
+        actions = PendingActions()
+        action_id = actions.add(result.pending_action, "E1007")
+        confirmed = await actions.confirm(action_id, "E1007", mcp)  # the user clicks Confirm
     finally:
         await mcp.stop()
 
@@ -72,4 +80,8 @@ async def test_demo_b_sequence(index_path, tmp_path, monkeypatch):
     ]
     assert all(r.ok for r in result.tool_results)
     assert result.pending_action.preview["summary"] == "PTO 2027-01-13 to 2027-01-15"
-    assert not (tmp_path / "tickets.json").exists()  # nothing created without Confirm
+    assert confirmed.status == "created" and confirmed.ticket["ticket_id"] == "HR-1006"
+    saved = json.loads((tmp_path / "tickets.json").read_text(encoding="utf-8"))
+    assert [(x["ticket_id"], x["summary"]) for x in saved["tickets"]] == [
+        ("HR-1006", "PTO 2027-01-13 to 2027-01-15")
+    ]
