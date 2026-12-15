@@ -59,6 +59,11 @@ Every token is resent on each call: the system prompt, the 8 tool definitions (a
 tokens) and the growing conversation. So fewer round trips means fewer tokens and less waiting.
 Most of the remaining time is the model itself: each free Nemotron call takes 12–15 s.
 
+**So the default model became `openai/gpt-oss-120b` (paid, through OpenRouter).** The same Demo B
+took **10.7 s** (5 LLM calls, 21,000 tokens) and cost **$0.0014**. The whole project should cost
+under $1; the key has a $3 credit limit, so a mistake can't cost more. Free Nemotron remains the
+fallback, a one-line change in `.env`.
+
 ## How to show it in the demo
 
 Run Demo B and open the trace: the first step is `search_policy_documents`, and every point under
