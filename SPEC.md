@@ -110,7 +110,7 @@ separate service later.
   2. **PTO request guidance + manager draft/ticket** (demo task B)
   3. Benefits triage
   4. HR case triage (sensitive → escalation + mock case summary)
-- **R-4.3** Trace: every `/chat` response returns `trace[]` with step entries `{type: plan|tool_call|tool_result|retrieval|escalation|clarification|final, tool, args, output_summary, duration_ms, error}`. The trace is shown in a collapsible UI panel and logged as JSON lines. It records operational steps only, never chain-of-thought.
+- **R-4.3** Trace: every `/chat` response returns `trace[]` with step entries `{type: plan|tool_call|tool_result|retrieval|escalation|clarification|guardrail|final, tool, args, output_summary, duration_ms, error}`. The trace is shown in a collapsible UI panel and logged as JSON lines. It records operational steps only, never chain-of-thought.
 - **R-4.4** Graceful failures (each needs a test):
   - MCP server down or tool error → retry once, then answer with what we have plus a clear notice. `/health` reports degraded.
   - Missing or unknown employee ID → ask for it, or answer only general policy.

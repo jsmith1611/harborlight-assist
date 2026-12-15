@@ -18,7 +18,14 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
 StepType = Literal[
-    "plan", "tool_call", "tool_result", "retrieval", "escalation", "clarification", "final"
+    "plan",
+    "tool_call",
+    "tool_result",
+    "retrieval",
+    "escalation",
+    "clarification",
+    "guardrail",  # a rule enforced in code changed what the agent did
+    "final",
 ]
 
 

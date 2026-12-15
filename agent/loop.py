@@ -21,6 +21,9 @@ Rules enforced here, in code, whatever the LLM does:
   preview (confirm=false). The preview's confirmation token is removed before the LLM sees the
   result and kept in `pending_action`, so only the app, when the user clicks Confirm, can use
   it.
+- **Retrieve before answering** (rubric: RAG in every task): if the LLM tries to answer with
+  policy citations or a compliance result but hasn't retrieved any policy text, it is sent back
+  once to retrieve it. A clarifying question or an out-of-scope reply has neither, so it passes.
 - Bad tool calls (invalid JSON, a tool that doesn't exist) are answered with an error message
   the LLM can correct, rather than crashing the turn.
 - An LLM failure ends the turn with a friendly message and `retry_after` when known (R-4.4).
@@ -44,6 +47,13 @@ from agent.trace import Trace, summarize
 MAX_TOOL_CALLS = 8
 REFERENCE_DATE = date.fromisoformat(os.getenv("REFERENCE_DATE", "2027-01-06"))
 TICKET_TOOL = "create_mock_hr_ticket"
+RETRIEVAL_TOOLS = {"search_policy_documents", "get_policy_section"}
+
+RETRIEVE_FIRST = (
+    "You have not retrieved any policy text yet. Retrieve the policy sections your answer "
+    "relies on with search_policy_documents or get_policy_section, then answer again, citing "
+    "what you retrieved."
+)
 
 LIMIT_REACHED = (
     "The limit of {n} tool calls for this question has been reached. Answer now with the "
@@ -98,6 +108,7 @@ async def run_agent(
         {"role": "user", "content": question},
     ]
     calls_left = MAX_TOOL_CALLS
+    sent_back = False  # the retrieve-first check fires at most once per question
 
     while True:
         try:
@@ -112,6 +123,12 @@ async def run_agent(
 
         if not reply.tool_calls:
             result.answer = (reply.content or "").strip()
+            if not sent_back and calls_left > 0 and _answers_without_policy_text(result):
+                sent_back = True
+                trace.add("guardrail", output_summary="no policy text retrieved; sent back once")
+                messages.append({"role": "assistant", "content": result.answer})
+                messages.append({"role": "system", "content": RETRIEVE_FIRST})
+                continue
             ms = round((time.perf_counter() - started) * 1000)
             trace.add(
                 "final", output_summary=f"answer, {len(result.answer)} characters", duration_ms=ms
@@ -145,6 +162,15 @@ async def run_agent(
         if calls_left == 0:
             result.stopped = "step_limit"
             messages.append({"role": "system", "content": LIMIT_REACHED.format(n=MAX_TOOL_CALLS)})
+
+
+def _answers_without_policy_text(result: AgentResult) -> bool:
+    """True if the answer rests on policy (cites it, or used the compliance check) but no
+    policy text was retrieved this turn."""
+    used = {r.name for r in result.tool_results}
+    if used & RETRIEVAL_TOOLS:
+        return False
+    return "check_policy_compliance" in used or "[POL-" in result.answer
 
 
 async def _run_tool(

@@ -28,7 +28,7 @@ async def test_answer_without_tools():
     assert result.answer == "Hello! Ask me about HR policy."
     assert [s["type"] for s in result.trace.as_list()] == ["final"]
     system = llm.requests[0][0][0]["content"]
-    assert "Wednesday 06 January 2027" in system and "E1007" in system
+    assert "Wednesday 6 January 2027" in system and "E1007" in system
 
 
 async def test_tool_result_is_fed_back_to_the_llm():
@@ -195,3 +195,54 @@ async def test_real_tool_schemas_hide_the_confirmation_arguments(index_path, mon
     }
     assert "confirm=true" not in ticket["description"]
     assert tools["check_policy_compliance"]["parameters"]["properties"]["details"]["properties"]
+
+
+# --- retrieve before answering --------------------------------------------------------------
+
+ALLOWED = {"error": None, "outcome": "allowed", "rule_results": []}
+SEARCH = {
+    "error": None,
+    "results": [{"citation": "[POL-PTO-001 §Requesting PTO › Notice and approval]", "score": 0.8}],
+}
+
+
+def retrieval_mcp():
+    return FakeMcp({"check_policy_compliance": ALLOWED, "search_policy_documents": SEARCH})
+
+
+async def test_answer_without_policy_text_is_sent_back_once():
+    llm = ScriptedLlm(
+        [call("check_policy_compliance", employee_id="E1007")],
+        "Allowed.",  # no policy text retrieved yet → sent back
+        [call("search_policy_documents", "c2", query="PTO notice")],
+        "Allowed [POL-PTO-001 §Requesting PTO › Notice and approval].",
+    )
+    result = await run_agent("Can I take Friday off?", "E1007", llm, retrieval_mcp())
+    assert result.answer.startswith("Allowed [POL-PTO-001")
+    types = [s["type"] for s in result.trace.as_list()]
+    assert types == ["tool_call", "tool_result", "guardrail", "tool_call", "tool_result", "final"]
+    sent_back = llm.requests[2][0][-1]
+    assert sent_back["role"] == "system" and "not retrieved any policy text" in sent_back["content"]
+
+
+async def test_a_clarifying_question_is_not_sent_back():
+    llm = ScriptedLlm("Which dates would you like to take off?")
+    result = await run_agent("Can I take some time off?", "E1007", llm, retrieval_mcp())
+    assert result.answer == "Which dates would you like to take off?"
+    assert [s["type"] for s in result.trace.as_list()] == ["final"]
+
+
+async def test_the_check_fires_only_once():
+    llm = ScriptedLlm("Yes [POL-PTO-001 §Accrual].", "Yes [POL-PTO-001 §Accrual].")
+    result = await run_agent("How does accrual work?", "E1007", llm, retrieval_mcp())
+    assert result.answer == "Yes [POL-PTO-001 §Accrual]." and result.llm_calls == 2
+    assert [s["type"] for s in result.trace.as_list()] == ["guardrail", "final"]
+
+
+async def test_no_check_after_retrieval():
+    llm = ScriptedLlm(
+        [call("search_policy_documents", query="PTO notice")],
+        "Three business days [POL-PTO-001 §Requesting PTO › Notice and approval].",
+    )
+    result = await run_agent("How much notice for PTO?", "E1007", llm, retrieval_mcp())
+    assert "guardrail" not in [s["type"] for s in result.trace.as_list()]
