@@ -176,6 +176,29 @@ async def run(args: argparse.Namespace) -> Path:
     return path
 
 
+def rescore() -> None:
+    """Score every saved run again with the current metrics.py and eval set, without calling
+    the agent or the LLM. Judge verdicts are kept (they don't depend on the scoring code), but
+    only count for items that are judged: not refusals or clarifying questions."""
+    gold = {i["id"]: i for i in load_items()}
+    for path in sorted(RESULTS.glob("*.json")):
+        run = json.loads(path.read_text(encoding="utf-8"))
+        items = [gold[r["id"]] for r in run["items"]]
+        scores = []
+        for item, saved in zip(items, run["items"], strict=True):
+            score = metrics.score_item(item, saved)
+            if score["behavior"] not in {"refuse", "clarify"} and saved.get("judge"):
+                score["groundedness"] = saved["judge"]["score"]
+            saved.pop("groundedness", None)  # replaced below only if this item is judged
+            saved.update(score)
+            scores.append(score)
+        run["metrics"] = metrics.summarize(items, scores, run["items"])
+        run["rescored_at"] = datetime.now().isoformat(timespec="seconds")
+        path.write_text(json.dumps(run, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"Rescored {path.name}")
+    write_summary()
+
+
 # --- summary.md -----------------------------------------------------------------------------------
 
 COLUMNS = [  # (metric key, column heading, format)
@@ -265,7 +288,13 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--only", help="comma-separated item IDs")
     p.add_argument("--no-judge", action="store_true", help="skip the groundedness judge")
     p.add_argument("--name", help="result file name (default from the settings)")
+    p.add_argument(
+        "--rescore", action="store_true", help="score the saved runs again (no LLM calls)"
+    )
     args = p.parse_args(argv)
+    if args.rescore:
+        rescore()
+        return
     if not args.name:
         args.name = f"k{args.k or 5}-{args.tools}" + ("-partial" if args.only else "")
 

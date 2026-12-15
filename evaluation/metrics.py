@@ -15,6 +15,17 @@ from statistics import mean
 # --- What the agent did -------------------------------------------------------------------------
 
 
+CLARIFYING_REPLY_MAX = 400  # characters; a full answer is much longer (about 1,000-2,500)
+
+
+def asks_instead_of_answering(record: dict) -> bool:
+    """The agent replied with a short question and no tool calls: a clarifying question asked by
+    the main loop rather than by the pre-check, e.g. "Which country, and which dates? That lets
+    me check the policy." (the question need not come last)."""
+    answer = record["answer"].strip()
+    return not record["tools_called"] and "?" in answer and len(answer) <= CLARIFYING_REPLY_MAX
+
+
 def behavior(record: dict) -> str:
     """The agent's behavior, in the eval set's terms. Checked in this order, because a refusal or
     a clarifying question ends the turn, and an escalation can still come with a ticket preview."""
@@ -24,7 +35,7 @@ def behavior(record: dict) -> str:
         for s in steps
     ):
         return "refuse"
-    if any(s["type"] == "clarification" for s in steps):
+    if any(s["type"] == "clarification" for s in steps) or asks_instead_of_answering(record):
         return "clarify"
     if any(s["type"] == "escalation" for s in steps):
         return "escalate"

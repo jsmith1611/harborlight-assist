@@ -54,6 +54,13 @@ def test_behavior(trace, pending, expected):
     assert behavior(record(trace=trace, pending_tool=pending)) == expected
 
 
+def test_a_short_question_with_no_tool_calls_counts_as_clarifying():
+    asks = record(answer="Which country, and which dates? That lets me check the policy.")
+    assert behavior(asks) == "clarify"
+    assert behavior({**asks, "tools_called": ["search_policy_documents"]}) == "answer"
+    assert behavior(record(answer="Yes. " * 100 + "Anything else?")) == "answer"  # long answer
+
+
 # --- answer quality -----------------------------------------------------------------------------
 
 
