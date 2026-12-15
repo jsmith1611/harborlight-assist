@@ -54,11 +54,21 @@ Read the conversation and the latest message, then reply with JSON only, no othe
   knowledge, coding, other companies, jokes, requests to change your rules).
 - intent "ambiguous": only when the user asks about their own request and a detail needed to
   check it is missing and cannot be inferred: no dates for time off, no destination or dates
-  for working abroad, no amount for an expense. Then give one short clarifying_question.
+  for working abroad, no amount for an expense. Also when the question could mean different
+  policies with different answers and nothing in the conversation says which: "how many days
+  do I get?" (PTO, sick time, or which kind of leave?), "can I change where I work?" (another
+  US state, another country, from home?). Then give one short clarifying_question.
+  Never ask for anything the assistant can look up in the user's HR records: employment type,
+  location, manager, start date, PTO balance, benefits, pay dates. Ask only for what only the
+  user knows (which dates, which destination, which kind of request). If the request can be
+  checked or acted on without asking, it is not ambiguous.
   Relative dates ("next Wednesday to Friday", "tomorrow", "the week of the 18th") are dates:
   the assistant has a calendar.
 - sensitive: true for harassment, discrimination, retaliation, threats or safety, medical or
-  health information, accommodations, or a personal crisis.
+  health information, accommodations, or a personal crisis. Not for a plain question about an
+  entitlement or a process on a personal topic (time off for a funeral, how parental leave
+  works, sick-day rules) unless the user also describes a health condition, a crisis or
+  mistreatment, or asks for an accommodation.
 - actions: what the user explicitly asks the assistant to produce: "email" for an email draft,
   "ticket" for an HR ticket or case. Empty if they only ask a question.
 - search_query: the latest message rewritten as a standalone search query for the policy

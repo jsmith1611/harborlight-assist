@@ -176,6 +176,9 @@ def lookup_benefits_status(employee_id: EmployeeId) -> BenefitsResult:
     """Get an employee's benefits: eligibility and why, coverage start, medical, dental and
     vision elections, HSA, 401(k) contribution and match, dependents, the open enrollment
     window, and any qualifying life event with its change deadline.
+
+    Use it for any benefits question about this employee, including adding a dependent after a
+    birth, adoption or marriage: lookup_employee_profile has none of this.
     """
     return employees.benefits_status(employee_id)
 
