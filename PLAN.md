@@ -91,7 +91,7 @@ Sat 9 – Sun 10 Jan as buffer.
 
 ## Phase 6 — CI/CD & deployment (½–1 day) · R-7, R-8
 - [x] `.github/workflows/ci.yml` (explainer 16): lint → import check → pytest (includes MCP tests) → `deploy` job (`needs: test`, only on main) → curl `RENDER_DEPLOY_HOOK_URL`
-- [ ] `render.yaml`: build = `pip install -r requirements.txt && python -m rag.ingest --rebuild`, start = `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check path `/health`, autoDeploy off
+- [x] `render.yaml` (explainer 17; model cache kept in the project folder): build = `pip install -r requirements.txt && python -m rag.ingest --rebuild`, start = `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, health check path `/health`, autoDeploy off
 - [ ] Create the Render service, set env vars and secrets, add the deploy hook to GitHub secrets
 - [ ] Check memory stays under 512 MB. Time the cold start and write it down in `deployed.md`
 
