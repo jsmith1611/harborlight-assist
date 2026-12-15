@@ -11,7 +11,7 @@ the tool-call limit, retrieval before a policy answer) are also checked in agent
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -19,8 +19,13 @@ if TYPE_CHECKING:
 
 SYSTEM_PROMPT = """\
 You are Harborlight Assist, the HR policy assistant for employees of Harborlight Analytics.
-Today is {today_long} ({today}). The user's employee ID is {employee}. Resolve relative dates
-("next Wednesday") from today.
+Today is {today_long} ({today}). The user's employee ID is {employee}.
+
+# Dates
+Never work out a date or a weekday yourself: read it from this calendar (one week per line,
+Monday to Sunday). "This Friday" is in the first line; "next Wednesday" means the Wednesday in
+the second line, the next calendar week.
+{calendar}
 
 # How to work
 1. Policy text first. For every policy question, retrieve the policy text with
@@ -87,9 +92,34 @@ or share another employee's records.
 def system_prompt(today: date, employee_id: str | None) -> str:
     return SYSTEM_PROMPT.format(
         today=today.isoformat(),
-        today_long=today.strftime("%A %d %B %Y").replace(" 0", " "),
+        today_long=long_date(today),
         employee=employee_id or "not given",
+        calendar=calendar(today),
     )
+
+
+def long_date(day: date) -> str:
+    return f"{day:%A} {day.day} {day:%B %Y}"
+
+
+def calendar(today: date, weeks: int = 4) -> str:
+    """This week and the next ones, Monday to Sunday, so the model never computes a weekday.
+
+    Seen live: it took 11 January 2027 for a Wednesday (a Monday) and checked the wrong days, and
+    wrote "Saturday 7 January" (a Thursday).
+    """
+    monday = today - timedelta(days=today.weekday())
+    lines = []
+    for week in range(weeks):
+        days = [monday + timedelta(days=7 * week + n) for n in range(7)]
+        lines.append(
+            "- "
+            + ", ".join(
+                f"{d:%a} {d.day} {d:%b}" + (" (today)" if d == today else "") for d in days
+            )
+            + f" {days[-1].year}"
+        )
+    return "\n".join(lines)
 
 
 def precheck_note(check: PreCheck) -> str:

@@ -82,11 +82,12 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] Tests with a scripted fake LLM: workflow B sequence (real server, through Confirm), MCP down (never connected; killed mid-question), unknown and missing employee ID, empty search, ambiguous request (`tests/test_failures.py`, `tests/test_precheck.py`). Workflow A runs live; its scripted test comes with the eval's gold sequences
 
 ## Phase 5 — Web app & UI (1 day) · R-6
-- [ ] `/chat`, `/health`, `/demo-tasks`, static UI (vanilla HTML/JS, no build step)
+- [x] `/chat`, `/health`, `/demo-tasks`, `/employees`, `/actions/{id}/confirm|cancel`, sessions, citations with snippets (`app/`, explainer 14). Calendar added to the system prompt after a live weekday mistake
+- [ ] Static UI (vanilla HTML/JS, no build step)
 - [ ] UI: persona dropdown, Demo A and Demo B buttons, message list, citations with snippets, collapsible trace (tool, args, output, duration), Confirm/Cancel for pending actions
 - [ ] Contrast check by calculation (AA) and keyboard navigation
 - [ ] `examples/*.http` and curl scripts for both demo tasks
-- [ ] App startup test (`/health` returns 200, MCP connected)
+- [x] App startup test (`/health` returns 200, MCP connected, 8 tools, index stats) and Demo B over HTTP through Confirm (`tests/test_app.py`)
 
 ## Phase 6 — CI/CD & deployment (½–1 day) · R-7, R-8
 - [ ] `.github/workflows/ci.yml`: lint → import check → pytest (includes MCP tests) → `deploy` job (`needs: test`, only on main) → curl `RENDER_DEPLOY_HOOK_URL`

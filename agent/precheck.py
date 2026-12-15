@@ -55,6 +55,8 @@ Read the conversation and the latest message, then reply with JSON only, no othe
 - intent "ambiguous": only when the user asks about their own request and a detail needed to
   check it is missing and cannot be inferred: no dates for time off, no destination or dates
   for working abroad, no amount for an expense. Then give one short clarifying_question.
+  Relative dates ("next Wednesday to Friday", "tomorrow", "the week of the 18th") are dates:
+  the assistant has a calendar.
 - sensitive: true for harassment, discrimination, retaliation, threats or safety, medical or
   health information, accommodations, or a personal crisis.
 - actions: what the user explicitly asks the assistant to produce: "email" for an email draft,
