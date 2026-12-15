@@ -56,6 +56,7 @@ def test_app_starts_and_health_reports_mcp_index_and_llm(index_path, monkeypatch
     assert "check_policy_compliance" in body["mcp"]["tools"]
     assert body["index"]["docs"] == 12 and body["index"]["chunks"] > 100
     assert body["llm"]["configured"] is True
+    assert "memory" in body  # None on Windows, numbers on Linux
 
 
 def test_health_is_degraded_without_an_index(tmp_path, monkeypatch):

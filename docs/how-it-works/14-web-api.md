@@ -10,7 +10,7 @@ uvicorn app.main:app --port 8000
 
 | Endpoint | What it does |
 |---|---|
-| `GET /health` | `{status, mcp: {connected, tools}, index: {chunks, docs}, llm: {provider, model, configured}, version}`. Always 200; `status` is `degraded` if any part is missing |
+| `GET /health` | `{status, mcp: {connected, tools}, index: {chunks, docs}, llm: {provider, model, configured}, memory, version}` (`memory`: see explainer 17). Always 200; `status` is `degraded` if any part is missing |
 | `GET /employees` | the demo personas for the picker (ID, name, title) |
 | `GET /demo-tasks` | Demo A (E1004, Lisbon) and Demo B (E1007, PTO with email and ticket), ready to send |
 | `POST /chat` | `{message, employee_id?, session_id?}` → `{answer, citations[], trace[], pending_action?, escalated, latency_ms, session_id, stopped, retry_after}` |

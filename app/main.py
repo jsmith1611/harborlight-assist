@@ -41,6 +41,7 @@ from agent.loop import run_agent
 from agent.mcp_client import McpConnection
 from agent.tracelog import log_action, log_turn
 from app.citations import citations_with_snippets
+from app.memory import container_memory
 from app.sessions import Sessions
 from rag.index_info import read_build_info
 
@@ -132,6 +133,7 @@ def create_app(llm: Llm | None = None, mcp: McpConnection | None = None) -> Fast
                 "embed_model": (build or {}).get("embed_model"),
             },
             "llm": llm_state,
+            "memory": container_memory(),  # None when not running in a Linux container
             "version": VERSION,
         }
 
