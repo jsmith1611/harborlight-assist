@@ -192,9 +192,13 @@ Results go to `evaluation/results/` (`summary.md` is rebuilt after each run). He
 
 | Tool selection | Workflows completed | Citation precision / recall | Key facts | Refusal · escalation · action safety | Groundedness (LLM judge) | Deployed latency, warm p50 / p95 |
 |---|---|---|---|---|---|---|
-| 99% | 96% | 100% / 93% | 95% | 100% each | 78% | 8.4 s / 14.2 s |
+| 96% | 88% | 99% / 98% | 97% | 100% each | 93% | 8.4 s / 14.2 s\* |
 
-Turning the MCP data tools off drops workflow completion from 88% to 12%. Neither search depth
+\* Measured before the final prompt change, which added about 1 s to the in-process p50.
+
+Groundedness rose from 78% to 93% after the judge was made more reliable, the prompt was told to
+stay grounded, and two citation-format bugs were fixed
+([§9.3](design-and-evaluation.md#93-results)). Turning the MCP data tools off drops workflow completion from 88% to 12%. Neither search depth
 nor chunk size made a measurable difference.
 
 ## Deployment
@@ -226,6 +230,7 @@ More in [explainer 17](docs/how-it-works/17-deploy.md).
   tickets reset (Demo B's ticket is `HR-1006` again).
 - **Cold start.** The free plan sleeps after about 15 minutes idle; the first request then takes
   about 50 s.
-- **Groundedness** (78%) is below the 85% target, mostly because of unsourced advice under
-  "Recommended next steps". See
+- **Tool choice varies between runs.** At temperature 0 the model still sometimes reaches the
+  right answer by another route: Demo B skipped `check_pto_balance` in 2 of 3 final runs, with
+  the answer still correct. See
   [design-and-evaluation.md §9.3](design-and-evaluation.md#93-results).

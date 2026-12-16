@@ -4,6 +4,7 @@
     python -m evaluation.run_eval --k 3                 # ablation: retrieval depth
     python -m evaluation.run_eval --tools rag-only      # ablation: policy search only
     python -m evaluation.run_eval --only W1A,S01 --no-judge   # a quick partial run
+    python -m evaluation.run_eval --rejudge k5-all-v3-run1    # judge a saved run again
 
 Each run writes evaluation/results/<name>.json (every item: answer, tools, citations, scores) and
 rebuilds evaluation/results/summary.md from all the runs there.
@@ -33,7 +34,7 @@ from typing import Any
 from dotenv import load_dotenv
 
 from agent.llm import OpenAICompatibleLlm
-from agent.loop import run_agent
+from agent.loop import REFERENCE_DATE, run_agent
 from agent.mcp_client import McpConnection
 from evaluation import metrics
 from evaluation.judge import judge
@@ -131,7 +132,12 @@ async def run(args: argparse.Namespace) -> Path:
             score = metrics.score_item(item, record)
             if not args.no_judge and score["behavior"] not in {"refuse", "clarify"}:
                 verdict = await judge(
-                    item["question"], record["answer"], record["tool_results"], llm
+                    item["question"],
+                    record["answer"],
+                    record["tool_results"],
+                    llm,
+                    today=REFERENCE_DATE,
+                    employee_id=item["employee_id"],
                 )
                 record["judge"], score["groundedness"] = verdict, verdict["score"]
             records.append(record)
@@ -176,12 +182,59 @@ async def run(args: argparse.Namespace) -> Path:
     return path
 
 
+async def rejudge(names: list[str]) -> None:
+    """Judge saved runs again with the current judge, without running the agent: the answers and
+    tool outputs stay exactly as saved, so any change in groundedness comes from the judge alone.
+    Writes <name>-rejudged.json next to the original, which is kept."""
+    llm = OpenAICompatibleLlm.from_env()
+    if not llm.configured:
+        sys.exit("No LLM key set (see .env.example): the judge needs the real model.")
+    gold = {i["id"]: i for i in load_items()}
+    for name in names:
+        run = json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+        items = [gold[r["id"]] for r in run["items"]]
+        scores = []
+        for item, saved in zip(items, run["items"], strict=True):
+            score = metrics.score_item(item, saved)
+            saved.pop("groundedness", None)
+            if score["behavior"] not in {"refuse", "clarify"}:
+                verdict = await judge(
+                    item["question"],
+                    saved["answer"],
+                    saved["tool_results"],
+                    llm,
+                    today=REFERENCE_DATE,
+                    employee_id=item["employee_id"],
+                )
+                saved["judge"], score["groundedness"] = verdict, verdict["score"]
+                print(f"{name} {item['id']:4} ground={verdict['score']}", flush=True)
+            saved.update(score)
+            scores.append(score)
+        run["name"] = f"{name}-rejudged"
+        run["rejudged_from"] = name
+        run["rejudged_at"] = datetime.now().isoformat(timespec="seconds")
+        run["metrics"] = metrics.summarize(items, scores, run["items"])
+        out = RESULTS / f"{name}-rejudged.json"
+        out.write_text(json.dumps(run, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"Wrote {out.relative_to(ROOT)}")
+    write_summary()
+
+
+def eval_runs() -> list[Path]:
+    """The saved agent runs in results/, not other files kept there (retrieval_ablation.json)."""
+    return [
+        p
+        for p in sorted(RESULTS.glob("*.json"))
+        if "items" in json.loads(p.read_text(encoding="utf-8"))
+    ]
+
+
 def rescore() -> None:
     """Score every saved run again with the current metrics.py and eval set, without calling
     the agent or the LLM. Judge verdicts are kept (they don't depend on the scoring code), but
     only count for items that are judged: not refusals or clarifying questions."""
     gold = {i["id"]: i for i in load_items()}
-    for path in sorted(RESULTS.glob("*.json")):
+    for path in eval_runs():
         run = json.loads(path.read_text(encoding="utf-8"))
         items = [gold[r["id"]] for r in run["items"]]
         scores = []
@@ -225,7 +278,7 @@ def _fmt(value: float | None, kind: str) -> str:
 
 def write_summary() -> None:
     """One table row per run in results/, then the items each run got wrong."""
-    runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*.json"))]
+    runs = [json.loads(p.read_text(encoding="utf-8")) for p in eval_runs()]
     lines = [
         "# Evaluation results",
         "",
@@ -291,7 +344,14 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument(
         "--rescore", action="store_true", help="score the saved runs again (no LLM calls)"
     )
+    p.add_argument(
+        "--rejudge", help="comma-separated saved run names to judge again (judge calls only)"
+    )
     args = p.parse_args(argv)
+    if args.rejudge:
+        load_dotenv(ROOT / ".env")
+        asyncio.run(rejudge(args.rejudge.split(",")))
+        return
     if args.rescore:
         rescore()
         return

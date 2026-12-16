@@ -108,7 +108,7 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] `design-and-evaluation.md`: all sections from R-10.2 plus a traceability table (requirement → code, test, eval)
 - [x] `ai-tooling.md`: tools used (Claude Code, etc.), workflow, what worked and what didn't, how output was checked
 - [x] `deployed.md`: URL, `/health` URL, cold-start notes
-- [ ] Share the repo with **`quantic-grader`** (`gh api -X PUT repos/jsmith1611/<repo>/collaborators/quantic-grader`)
+- [x] Share the repo with **`quantic-grader`** (`gh api -X PUT repos/jsmith1611/<repo>/collaborators/quantic-grader`)
 
 ## Phase 9 — Demo video (½ day) · R-10.5
 Script (~9 min):

@@ -95,6 +95,31 @@ def test_unsupported_citations_are_removed():
     assert check.removed == ["[POL-PTO-001 §Holidays]", "[POL-LOA-009 §FMLA]"]
 
 
+def test_a_section_shortened_to_its_last_heading_is_expanded_and_kept():
+    # Seen live (16 Dec): all of a valid answer's citations were removed because the model wrote
+    # the last heading only.
+    check = check_citations("Three days [POL-PTO-001 §notice and approval].", SUPPORTED)
+    assert check.answer == f"Three days {NOTICE}."
+    assert check.kept == [NOTICE] and check.removed == []
+
+
+def test_no_break_spaces_inside_a_citation_become_ordinary_spaces():
+    # Seen live (16 Dec): 14 valid citations removed because of U+202F around the ›.
+    answer = "Notice \u202fapplies [POL-PTO-001 §Requesting PTO\u202f›\u202fNotice and approval]."
+    check = check_citations(answer, SUPPORTED)
+    assert check.answer == f"Notice \u202fapplies {NOTICE}."  # text outside citations untouched
+    assert check.kept == [NOTICE] and check.removed == []
+
+
+def test_a_shortened_section_that_matches_several_is_removed():
+    supported = {
+        ("POL-RMT-003", "International Remote Work › Examples"),
+        ("POL-RMT-003", "Hybrid Work › Examples"),
+    }
+    check = check_citations("See [POL-RMT-003 §Examples].", supported)
+    assert check.answer == "See." and check.removed == ["[POL-RMT-003 §Examples]"]
+
+
 def test_markdown_line_breaks_survive():
     answer = "**Short answer**  \nYes."
     assert check_citations(answer, SUPPORTED).answer == answer

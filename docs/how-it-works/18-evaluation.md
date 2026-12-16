@@ -65,16 +65,21 @@ the app itself is unchanged. The deployed app's speed is measured separately, ov
 
 [`judge.py`](../../evaluation/judge.py) gives the answer and the agent's tool outputs to the
 model with a fixed rubric (temperature 0, seed 42): **1** every claim supported, **0.5** the main
-conclusion supported but a detail not, **0** a key number, date or outcome unsupported. It sees
-the evidence, not the gold answer: groundedness is "did it make anything up?", not "is it right?"
+conclusion supported but a detail not, **0** a key number, date or outcome unsupported. It also
+gets the context the agent was given (today's date, the calendar, the employee ID), so a holiday
+date from the calendar counts as supported. It votes three times and the score is the median,
+because even at temperature 0 one call is noisy: marking the same answers twice with a single
+call flipped about 1 verdict in 5. It sees the evidence, not the gold answer: groundedness is "did it make anything up?", not "is it right?"
 (key facts and citations measure that).
 
-An AI marking an AI needs checking, so a person re-marked 5 verdicts (about 20%):
+An AI marking an AI needs checking, so a person re-marked 5 verdicts (about 20%), with the first
+version of the judge (one call, no context):
 **agreed 3 of 5**. In both disagreements the judge was *stricter* than the person (it counted
 "No personal HR records are needed" as an unsupported claim, and gave 0 to a correct answer
 because the holiday date wasn't retrieved). It caught both real problems, including a wrong date
 (an off-by-one on when hybrid work can start). So the groundedness score is more likely too low
-than too high. Details: [`hand_check.md`](../../evaluation/hand_check.md).
+than too high. Details: [`hand_check.md`](../../evaluation/hand_check.md). The holiday
+disagreement is why the judge now gets the agent's context.
 
 ## What the first runs found, and what was fixed
 
@@ -104,6 +109,41 @@ LLM calls (`--rescore`).
 | Key facts | 92% | 95% (88–100) |
 | Groundedness | 80% | 78% (75–84) |
 | Escalation, refusal, action safety | 100% | 100% |
+
+## Getting groundedness above target
+
+78% was below the 85% target. Three changes, each checked with three runs:
+
+1. **A steadier judge** (three votes, plus the agent's context, as above). The same saved answers
+   scored 82% this way, which became the baseline.
+2. **A "Staying grounded" section in the system prompt.** Most low verdicts were advice under
+   "Recommended next steps" that no tool returned ("gather your passport"), remarks like "no
+   personal data is needed", and days counted by the model. The prompt now says next steps come
+   only from tool results and retrieved policy, numbers keep their units, and dates are never
+   calculated by the model.
+3. **Two citation-check bugs.** The guardrail that removes citations to sections never retrieved
+   was also removing good ones: citations shortened to the last heading (one answer lost all 8),
+   and ones written with a narrow no-break space (one answer lost 14). Both are now accepted.
+
+A fourth change was tried and reverted: telling the agent to always check the PTO balance for
+time-off requests made it stop calling the compliance check in another workflow.
+
+**Final** (mean of three runs, range in brackets):
+
+| | After the first fixes | Final |
+|---|---|---|
+| Groundedness | 82% (72–92), new judge | **93%** (90–95) |
+| Citation precision / recall | 100% / 93% | 99% / **98%** |
+| Key facts | 95% | **97%** |
+| Tool selection | 99% | 96% |
+| Workflow completion | 96% | 88% (75–100) |
+| Clarification, escalation, refusal, action safety | 100% | 100% |
+
+Workflow completion is lower because of tool choice, not answers: Demo B skipped
+`check_pto_balance` in 2 of 3 runs (the profile and compliance check carry the same balance),
+and one benefits question read the policy instead of calling `lookup_benefits_status`. All
+three answers were correct and fully grounded. The longer prompt added about 1 s to the median
+time per question.
 
 **Still failing:** the bereavement question (S01) is usually escalated as a sensitive case. The
 answer is correct; the escalation notice is extra. Leaving it was a deliberate choice: erring
