@@ -23,5 +23,6 @@ and how to show it in the demo. Together they feed `design-and-evaluation.md` an
 | 15 | [The chat page](15-chat-page.md) | `app/static/`, `scripts/check_contrast.py` |
 | 16 | [Continuous integration](16-ci.md) | `.github/workflows/ci.yml` |
 | 17 | [Deploying to Render](17-deploy.md) | `render.yaml` |
+| 18 | [Evaluation](18-evaluation.md) | `evaluation/`, `scripts/latency_bench.py` |
 
 Background facts about the fictional company are in [`../FACT_SHEET.md`](../FACT_SHEET.md).
