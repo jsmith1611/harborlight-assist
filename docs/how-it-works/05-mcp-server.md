@@ -14,7 +14,7 @@ Code: [`mcp_server/server.py`](../../mcp_server/server.py) (registers the tools)
 [`tests/test_action_tools.py`](../../tests/test_action_tools.py),
 [`tests/test_mcp_server.py`](../../tests/test_mcp_server.py)
 
-*All eight tools are built. MCP Inspector screenshots are still to come.*
+*All eight tools are built. MCP Inspector screenshots were not taken: the stdio discovery test and `/health` show the same tool list.*
 
 | Tool | Status |
 |---|---|
@@ -203,7 +203,7 @@ now uses `typing.get_type_hints`.
 | Decision | Why | Alternative considered |
 |---|---|---|
 | Separate MCP server process (R-5.1) | Tools are discoverable and reusable by any MCP client. The agent can't bypass the protocol | Plain Python function calls: simpler, but not MCP |
-| stdio transport | One Render service, no port or auth to manage, proven in the spike | Streamable HTTP: needs a second service or port. Kept as an option (`MCP_TRANSPORT=http`) |
+| stdio transport | One Render service, no port or auth to manage, proven in the spike | Streamable HTTP: needs a second service or port. Not built: `MCP_TRANSPORT` is in `.env.example` but nothing reads it yet (a deviation listed in the design doc) |
 | Thin `server.py`, logic in `*_tools.py` | Logic is tested directly and fast. The server file reads like a table of contents | Logic inside the tool functions |
 | Errors returned as data | The LLM can read and recover. Exceptions arrive as a generic "Error executing tool" | Raising exceptions |
 | Index and corpus loaded on first use | The server answers `list_tools` immediately. Building the index later makes the next call work | Load at startup: slower start, and a missing index would crash it |
@@ -241,7 +241,7 @@ now uses `typing.get_type_hints`.
 ## Showing it in the demo
 
 MCP Inspector is a browser UI for any MCP server: it lists the tools with their schemas and lets
-you call them by hand. Screenshots for the docs are still to come:
+you call them by hand. To open it on this server:
 
 ```powershell
 npx @modelcontextprotocol/inspector .venv\Scripts\python.exe -m mcp_server.server
