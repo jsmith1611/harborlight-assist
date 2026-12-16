@@ -3,6 +3,7 @@
     python -m rag.ingest --rebuild                      # build the default index
     python -m rag.ingest                                # show what the index holds
     python -m rag.ingest --rebuild --max-tokens 200 --overlap 30 --collection policies_200
+    python -m rag.ingest --rebuild --chunker fixed --collection policies_fixed   # baseline
 
 Ingestion is idempotent: chunk IDs, chunk texts and vectors are all deterministic, and
 --rebuild replaces the collection, so running it twice gives the same index. It runs at deploy
@@ -31,15 +32,18 @@ def ingest(
     name: str = index.COLLECTION,
     max_tokens: int = DEFAULT_MAX_TOKENS,
     overlap: int = DEFAULT_OVERLAP,
+    chunker: str = "heading",
 ):
-    """Build the index from scratch and return the collection."""
+    """Build the index from scratch and return the collection. `chunker="fixed"` builds the
+    heading-blind baseline used only by the chunk-size comparison."""
     docs = parse_corpus(corpus)
-    chunks = chunk_corpus(docs, max_tokens=max_tokens, overlap=overlap)
+    chunks = chunk_corpus(docs, chunker, max_tokens=max_tokens, overlap=overlap)
     vectors = embedder.embed_passages([c.embed_text for c in chunks])
     build_info = {
         "embed_model": embedder.MODEL_NAME,
         "max_tokens": max_tokens,
         "overlap": overlap,
+        "chunker": chunker,
         "documents": len(docs),
         "chunks": len(chunks),
     }
@@ -62,12 +66,18 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--rebuild", action="store_true", help="parse, chunk, embed and replace index")
     p.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
     p.add_argument("--overlap", type=int, default=DEFAULT_OVERLAP)
+    p.add_argument("--chunker", choices=["heading", "fixed"], default="heading")
     p.add_argument("--collection", default=index.COLLECTION)
     args = p.parse_args(argv)
 
     if args.rebuild:
         start = time.perf_counter()
-        collection = ingest(name=args.collection, max_tokens=args.max_tokens, overlap=args.overlap)
+        collection = ingest(
+            name=args.collection,
+            max_tokens=args.max_tokens,
+            overlap=args.overlap,
+            chunker=args.chunker,
+        )
         print(f"Rebuilt in {time.perf_counter() - start:.1f}s at {index.INDEX_DIR}")
     else:
         try:

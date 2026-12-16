@@ -112,8 +112,9 @@ question risks teaching to the test.
 
 ## The comparisons (ablations)
 
-The brief asks for at least one. Two were run. So that each comparison changes only one thing,
-all runs in these tables use the same prompt version (v2, after the first three fixes and before
+The brief asks for at least one. Three were run: two with the whole agent, and a chunk-size
+comparison of the retriever alone. So that each agent comparison changes only one thing,
+all runs in those tables use the same prompt version (v2, after the first three fixes and before
 the last pre-check fix); "k=5" is the mean of its two v2 runs.
 
 **Tools on vs. policy search only.** The same questions with the data and action tools hidden
@@ -145,6 +146,36 @@ These move in different directions and by about one or two items each. The two k
 identical settings, differed by 25 points on workflows (100% and 75%), so **the differences between k values are
 within run-to-run variation**: on this set, k doesn't make a measurable difference. k=5 stays
 (the default the model chooses, and the middle of the range).
+
+**Chunk size 200 / 350 / 500, and a heading-blind baseline** (retrieval only:
+[`retrieval_ablation.py`](../../evaluation/retrieval_ablation.py), results in
+[`retrieval_ablation.md`](../../evaluation/results/retrieval_ablation.md)). Chunk size only
+changes what the retriever returns, so this compares the retriever directly, with no LLM: the
+numbers are the same every run and cost nothing. The run-to-run variation above would have hidden
+a difference this small. Four indexes, each searched with k=5 and the 0.60 threshold, for the
+20 eval questions that must cite a policy, and again for the searches the agent actually sent in
+the three k=5 runs (the agent rewrites questions before searching). The baseline runs each policy
+together and cuts it every 350 tokens, ignoring headings, with no context header.
+
+| Eval questions as written | 200 | 350 (app) | 500 | Baseline |
+|---|---|---|---|---|
+| Required policies found | 98% | 98% | 98% | 95% |
+| First hit from a required policy (MRR) | 0.97 | **1.00** | **1.00** | 0.87 |
+| Hits from a relevant policy | 86% | 84% | 84% | 76% |
+
+- **200, 350 and 500 make no measurable difference.** The policies' sections are short: at 350
+  only 2 of 187 sections are split, and at 500 none are, so 350 and 500 give nearly the same
+  index. 200 splits 38 sections and changes one ranking. 350 stays.
+- **Following the headings helps ranking more than coverage.** The baseline finds about as many
+  required policies, but puts one first less often (MRR 0.87 against 1.00), and more of its hits
+  come from unrelated policies. Its big, mixed chunks score lower: the weakest policy question in
+  the calibration set falls to 0.61, just over the 0.60 threshold (0.69 for the others). On the
+  agent's searches it found one more required policy, in one item (W3A): a chunk that runs a
+  parental-leave section into benefits text matched both.
+- **The one miss is the threshold, not the chunking.** In W4A the escalation policy ranks third
+  but scores 0.59, just under 0.60, at every size. The agent still cited it in all three k=5
+  runs: it opens the section directly with `get_policy_section`, which the code of conduct it
+  does find and the system prompt both point to.
 
 ## Latency on the deployed service
 
@@ -180,5 +211,5 @@ recorded (the second was stopped part way), so the 51.3 s measured by hand in
 ## How to show it in the demo
 
 Open `summary.md` and point at the before and after, then the tools comparison (96% vs 12%).
-Mention that a person checked the judge and found it strict, and that k made no measurable
-difference. Then the live latency table.
+Mention that a person checked the judge and found it strict, and that neither k nor chunk size
+made a measurable difference (following the headings helps ranking). Then the live latency table.

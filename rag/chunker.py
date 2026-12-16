@@ -16,6 +16,10 @@ Rules, in order:
    knows which policy and topic it belongs to. The header counts toward `max_tokens`.
 5. **Chunk IDs are stable:** a hash of doc_id + section + position. Re-running ingestion on the
    same documents gives the same IDs (R-1.3), so results, citations and eval runs stay comparable.
+
+`chunk_document_fixed` is a baseline for the chunk-size comparison only (Phase 7): it ignores
+rules 1-4, running the whole policy together and cutting it every `max_tokens` tokens. The app
+never uses it.
 """
 
 from __future__ import annotations
@@ -26,7 +30,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass
 
 from rag.models import Document, Section
-from rag.tokens import MODEL_MAX_TOKENS, count_tokens
+from rag.tokens import MODEL_MAX_TOKENS, count_tokens, token_spans
 
 DEFAULT_MAX_TOKENS = 350
 DEFAULT_OVERLAP = 50
@@ -139,8 +143,54 @@ def chunk_document(
     return chunks
 
 
-def chunk_corpus(docs: Iterable[Document], **kwargs) -> list[Chunk]:
-    return [c for d in docs for c in chunk_document(d, **kwargs)]
+def chunk_document_fixed(
+    doc: Document, max_tokens: int = DEFAULT_MAX_TOKENS, overlap: int = DEFAULT_OVERLAP
+) -> list[Chunk]:
+    """Heading-blind baseline: the policy as one text (headings kept as plain lines), cut into
+    windows of exactly `max_tokens` tokens, each repeating the last `overlap` tokens of the one
+    before. No context header, no respect for sections, lines or sentences. A chunk is labelled
+    with the section it starts in, so it can still be cited."""
+    if not 0 <= overlap < max_tokens <= MODEL_MAX_TOKENS - 2:
+        raise ValueError(f"need 0 <= overlap < max_tokens <= {MODEL_MAX_TOKENS - 2}")
+    parts, starts, offset = [], [], 0  # starts: (character offset, section) per section
+    for section in doc.sections:
+        block = "\n".join((*section.heading_path[-1:], section.text))
+        starts.append((offset, section))
+        parts.append(block)
+        offset += len(block) + 1
+    text = "\n".join(parts)
+    spans = token_spans(text)
+    chunks: list[Chunk] = []
+    for position, first in enumerate(range(0, max(len(spans), 1), max_tokens - overlap)):
+        window = spans[first : first + max_tokens]
+        if not window:
+            break
+        piece = text[window[0][0] : window[-1][1]]
+        section = next(s for at, s in reversed(starts) if at <= window[0][0])
+        chunks.append(
+            Chunk(
+                chunk_id=chunk_id(doc.doc_id, f"fixed|{section.name}", position),
+                doc_id=doc.doc_id,
+                title=doc.title,
+                section=section.name,
+                category=doc.category,
+                source_file=doc.source_file,
+                chunk_index=position,
+                text=piece,
+                embed_text=piece,
+                token_count=len(window),
+            )
+        )
+        if first + max_tokens >= len(spans):
+            break
+    return chunks
+
+
+CHUNKERS = {"heading": chunk_document, "fixed": chunk_document_fixed}
+
+
+def chunk_corpus(docs: Iterable[Document], chunker: str = "heading", **kwargs) -> list[Chunk]:
+    return [c for d in docs for c in CHUNKERS[chunker](d, **kwargs)]
 
 
 def main(argv: list[str]) -> None:

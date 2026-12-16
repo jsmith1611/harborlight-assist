@@ -1,0 +1,229 @@
+{
+  "k": 5,
+  "min_score": 0.6,
+  "configs": {
+    "heading-200": {
+      "chunks": 226,
+      "questions": {
+        "items": 20,
+        "recall": 0.975,
+        "all_found": 0.95,
+        "mrr": 0.9666666666666667,
+        "precision": 0.86,
+        "distinct_docs": 2.05,
+        "dropped": 0.1
+      },
+      "agent": {
+        "items": 20,
+        "recall": 0.9583333333333334,
+        "all_found": 0.9166666666666666,
+        "mrr": 0.9666666666666667,
+        "precision": 0.8864814814814815,
+        "distinct_docs": 1.9333333333333333,
+        "dropped": 0.016666666666666666
+      },
+      "calibration": {
+        "policy_min_best": 0.6869,
+        "policy_kept": 24,
+        "policy_total": 24,
+        "off_topic_blocked": 10,
+        "off_topic_total": 12
+      },
+      "question_misses": {
+        "W4A": [
+          "POL-ESC-012"
+        ]
+      },
+      "question_ranks": {
+        "S01": 1.0,
+        "S02": 1.0,
+        "S03": 1.0,
+        "S04": 1.0,
+        "S05": 1.0,
+        "S06": 1.0,
+        "S07": 1.0,
+        "M01": 1.0,
+        "M02": 1.0,
+        "M03": 1.0,
+        "M04": 1.0,
+        "W1A": 1.0,
+        "W1B": 1.0,
+        "W2A": 1.0,
+        "W2B": 0.333,
+        "W3A": 1.0,
+        "W3B": 1.0,
+        "W4A": 1.0,
+        "W4B": 1.0,
+        "U01": 1.0
+      }
+    },
+    "heading-350": {
+      "chunks": 189,
+      "questions": {
+        "items": 20,
+        "recall": 0.975,
+        "all_found": 0.95,
+        "mrr": 1.0,
+        "precision": 0.84,
+        "distinct_docs": 2.05,
+        "dropped": 0.15
+      },
+      "agent": {
+        "items": 20,
+        "recall": 0.9583333333333334,
+        "all_found": 0.9166666666666666,
+        "mrr": 0.975,
+        "precision": 0.8543981481481482,
+        "distinct_docs": 2.1,
+        "dropped": 0.03333333333333333
+      },
+      "calibration": {
+        "policy_min_best": 0.6869,
+        "policy_kept": 24,
+        "policy_total": 24,
+        "off_topic_blocked": 10,
+        "off_topic_total": 12
+      },
+      "question_misses": {
+        "W4A": [
+          "POL-ESC-012"
+        ]
+      },
+      "question_ranks": {
+        "S01": 1.0,
+        "S02": 1.0,
+        "S03": 1.0,
+        "S04": 1.0,
+        "S05": 1.0,
+        "S06": 1.0,
+        "S07": 1.0,
+        "M01": 1.0,
+        "M02": 1.0,
+        "M03": 1.0,
+        "M04": 1.0,
+        "W1A": 1.0,
+        "W1B": 1.0,
+        "W2A": 1.0,
+        "W2B": 1.0,
+        "W3A": 1.0,
+        "W3B": 1.0,
+        "W4A": 1.0,
+        "W4B": 1.0,
+        "U01": 1.0
+      }
+    },
+    "heading-500": {
+      "chunks": 187,
+      "questions": {
+        "items": 20,
+        "recall": 0.975,
+        "all_found": 0.95,
+        "mrr": 1.0,
+        "precision": 0.84,
+        "distinct_docs": 2.05,
+        "dropped": 0.15
+      },
+      "agent": {
+        "items": 20,
+        "recall": 0.9583333333333334,
+        "all_found": 0.9166666666666666,
+        "mrr": 0.975,
+        "precision": 0.8543981481481482,
+        "distinct_docs": 2.1,
+        "dropped": 0.03333333333333333
+      },
+      "calibration": {
+        "policy_min_best": 0.6869,
+        "policy_kept": 24,
+        "policy_total": 24,
+        "off_topic_blocked": 10,
+        "off_topic_total": 12
+      },
+      "question_misses": {
+        "W4A": [
+          "POL-ESC-012"
+        ]
+      },
+      "question_ranks": {
+        "S01": 1.0,
+        "S02": 1.0,
+        "S03": 1.0,
+        "S04": 1.0,
+        "S05": 1.0,
+        "S06": 1.0,
+        "S07": 1.0,
+        "M01": 1.0,
+        "M02": 1.0,
+        "M03": 1.0,
+        "M04": 1.0,
+        "W1A": 1.0,
+        "W1B": 1.0,
+        "W2A": 1.0,
+        "W2B": 1.0,
+        "W3A": 1.0,
+        "W3B": 1.0,
+        "W4A": 1.0,
+        "W4B": 1.0,
+        "U01": 1.0
+      }
+    },
+    "fixed-350": {
+      "chunks": 86,
+      "questions": {
+        "items": 20,
+        "recall": 0.95,
+        "all_found": 0.9,
+        "mrr": 0.8666666666666667,
+        "precision": 0.76,
+        "distinct_docs": 2.35,
+        "dropped": 0.2
+      },
+      "agent": {
+        "items": 20,
+        "recall": 0.9833333333333334,
+        "all_found": 0.9666666666666667,
+        "mrr": 0.8847222222222222,
+        "precision": 0.7789880952380952,
+        "distinct_docs": 2.466666666666667,
+        "dropped": 0.03333333333333333
+      },
+      "calibration": {
+        "policy_min_best": 0.6073,
+        "policy_kept": 24,
+        "policy_total": 24,
+        "off_topic_blocked": 10,
+        "off_topic_total": 12
+      },
+      "question_misses": {
+        "W3A": [
+          "POL-BEN-006"
+        ],
+        "W4A": [
+          "POL-ESC-012"
+        ]
+      },
+      "question_ranks": {
+        "S01": 1.0,
+        "S02": 1.0,
+        "S03": 1.0,
+        "S04": 0.5,
+        "S05": 1.0,
+        "S06": 0.5,
+        "S07": 1.0,
+        "M01": 1.0,
+        "M02": 0.5,
+        "M03": 1.0,
+        "M04": 1.0,
+        "W1A": 0.5,
+        "W1B": 1.0,
+        "W2A": 1.0,
+        "W2B": 1.0,
+        "W3A": 1.0,
+        "W3B": 1.0,
+        "W4A": 1.0,
+        "W4B": 0.333,
+        "U01": 1.0
+      }
+    }
+  }
+}
