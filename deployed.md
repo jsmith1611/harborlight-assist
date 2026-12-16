@@ -4,6 +4,7 @@
 |---|---|
 | **App** | https://harborlight-assist.onrender.com |
 | **Health** | https://harborlight-assist.onrender.com/health |
+| **API docs** | https://harborlight-assist.onrender.com/docs (every endpoint, with request and response shapes) |
 | **Host** | Render, one free web service, built from [`render.yaml`](render.yaml) |
 | **Deploys** | Only from CI: after the tests pass on `main`, the `deploy` job calls Render's deploy hook ([explainer 16](docs/how-it-works/16-ci.md), [explainer 17](docs/how-it-works/17-deploy.md)) |
 
@@ -32,11 +33,46 @@ wake. Warm, the same script measured p50 8.4 s and p95 14.2 s over 15 questions:
 
 `/health` reports the MCP connection and its 8 tools, the index (189 chunks from 12 documents),
 the LLM configuration, the container's memory and the deployed commit (`version`).
-`status` is `ok` only when all of them are in place.
+`status` is `ok` only when all of them are in place; otherwise it is `degraded` and says what is
+missing. A healthy response, shortened:
+
+```json
+{"status": "ok",
+ "mcp": {"connected": true, "tools": ["check_policy_compliance", "check_pto_balance", "...8 in all"], "last_error": null},
+ "index": {"chunks": 189, "docs": 12, "embed_model": "BAAI/bge-small-en-v1.5"},
+ "llm": {"provider": "openrouter", "model": "openai/gpt-oss-120b", "configured": true},
+ "memory": {"current_mb": 265, "peak_mb": 269, "limit_mb": 512},
+ "version": "2194a00"}
+```
+
+## Which version is live
+
+`version` is the first 7 characters of the commit Render built (`RENDER_GIT_COMMIT`). Compare it
+with the latest merge on `main` (`git log -1 --format=%h origin/main`).
+
+Render runs **one deploy at a time** and queues the rest, keeping the old version serving until
+the new one passes its health check. A deploy usually takes about 2 minutes, but one took 16
+minutes on 16 December, and the next merge waited behind it. So right after a merge, `/health`
+can show the previous commit for a while. That is normal. A deploy that failed would show in
+the service's **Events** tab in Render, and the old version would stay live.
+
+## Check it yourself
+
+```bash
+curl https://harborlight-assist.onrender.com/health              # wake it first; wait for "status": "ok"
+./examples/demo.sh https://harborlight-assist.onrender.com       # Demo A, Demo B and Confirm, with curl
+python scripts/latency_bench.py                                  # warm p50/p95 over 15 questions
+```
+
+[`examples/demo.http`](examples/demo.http) does the same from VS Code's REST Client.
 
 ## Measured on the live service
 
-Deployed version `e430065`, 15 December 2026. Times are end to end, from a client.
+Deployed version `e430065`, 15 December 2026. Times are end to end, from a client. After
+these checks, the evaluation led to prompt fixes in the agent (see
+[design-and-evaluation.md §9.3](design-and-evaluation.md#93-results)), so answers may now be
+worded differently. The current warm latency, measured after those fixes on `7210b8c`, is in
+[`evaluation/latency/latency.md`](evaluation/latency/latency.md): p50 8.4 s, p95 14.2 s.
 
 | Check | Result |
 |---|---|
