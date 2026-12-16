@@ -24,6 +24,10 @@ The free plan stops the service after about 15 minutes without traffic. Measured
 
 So before a demo, open the health link and wait for `"status":"ok"`, then open the app.
 
+A second cold start, timed by `scripts/latency_bench.py` after 20 minutes idle, took 47.3 s to
+wake. Warm, the same script measured p50 8.4 s and p95 14.2 s over 15 questions: see
+[`evaluation/latency/latency.md`](evaluation/latency/latency.md).
+
 ## Health check
 
 `/health` reports the MCP connection and its 8 tools, the index (189 chunks from 12 documents),

@@ -100,8 +100,8 @@ Sat 9 – Sun 10 Jan as buffer.
 - [x] `run_eval.py` (in-process with the real MCP server, so the judge sees full tool outputs and ablations can change k and tools; deployed latency via the bench): runs against local or deployed `/chat`, collects traces, computes metrics, LLM-as-judge for groundedness (fixed prompt, temp 0, seed)
 - [x] Hand spot-check of about 5 items (`evaluation/hand_check.md`: agreed 3 of 5; judge too strict on the other 2). Record where the judge and the human disagree
 - [ ] Ablations: k = 3/5/8, chunk size 200/350/500 (600 exceeds the 512-token model limit) plus a heading-blind fixed-window baseline, tools on vs off (RAG-only)
-- [ ] `scripts/latency_bench.py`: 15 queries, warm p50/p95, plus cold runs after the service has been idle >15 min
-- [ ] Results table → `evaluation/results/summary.md`. Fix the worst failures and run again (record before and after)
+- [x] `scripts/latency_bench.py`: 15 queries, warm p50/p95 (8.4 s / 14.2 s), plus cold runs after the service has been idle >15 min (one recorded: 47.3 s to wake). Results in `evaluation/latency/latency.md`
+- [x] Results table → `evaluation/results/summary.md`. Fix the worst failures and run again (record before and after). Explained in explainer 18
 
 ## Phase 8 — Docs & submission prep (1 day) · R-10
 - [ ] `README.md`: intro, architecture summary, setup, local run, deploy, eval, deployed URL
