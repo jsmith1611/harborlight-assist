@@ -9,7 +9,7 @@ summary sections at the top were written at the end from that log, the commit hi
 
 | Tool | Used for |
 |---|---|
-| **Claude Code** (VS Code extension; Claude Opus 5.5) | Reviewing the spec and plan, writing code, tests and docs, running commands, live checks against the real model and the deployed app, evaluation runs, git and GitHub (branches, PRs, CI checks). All 50 non-merge commits carry a `Co-Authored-By: Claude` line |
+| **Claude Code** (VS Code extension; Claude Opus 5.5) | Reviewing the spec and plan, writing code, tests and docs, running commands, live checks against the real model and the deployed app, evaluation runs, git and GitHub (branches, PRs, CI checks). All 53 non-merge commits carry a `Co-Authored-By: Claude` line |
 | **Claude Code memory and instructions** | Standing rules applied in every session: check the current branch before every commit, calculate WCAG contrast rather than judge it by eye, merge the open PR before starting another branch |
 
 The AI models *inside the product* are a separate matter, covered in
@@ -23,7 +23,7 @@ them, are listed below because they shaped the guardrails.
 | The project owner | Claude Code |
 |---|---|
 | Owned the brief, the spec and the plan, and approved each design decision | Reviewed the spec and plan, proposed the build order, and raised decisions with measurements behind them |
-| Made the calls that cost money or touch accounts: the OpenRouter credit, the $3 spending cap on the key, the Render service, the GitHub secret for the deploy hook | Wrote the code, the 285 tests, the explainers and the submission docs |
+| Made the calls that cost money or touch accounts: the OpenRouter credit, the $3 spending cap on the key, the Render service, the GitHub secret for the deploy hook | Wrote the code, the 292 tests, the explainers and the submission docs |
 | Decided what "good" meant where judgement was needed: the hand check of the groundedness judge (the human column), which eval failures to fix and which to leave (S01) | Helped write the fact sheet, the 12 policies and the mock data generator, all from the fact sheet, so every number stays consistent |
 | Reviewed and merged every pull request; set the working rules | Ran the evaluation and comparisons, measured latency and memory, and wrote up the results |
 
@@ -47,7 +47,7 @@ them, are listed below because they shaped the guardrails.
 
 | Check | Examples |
 |---|---|
-| **Tests, written with the code** | 285 tests; CI runs them on every push. A scripted fake LLM makes the agent's control flow testable without the real model |
+| **Tests, written with the code** | 292 tests; CI runs them on every push. A scripted fake LLM makes the agent's control flow testable without the real model |
 | **Run it for real** | Every part was run against the real MCP server, the real model and later the deployed app, not only tested. Many fixes below came from these runs |
 | **Read the installed source, not memory** | The `mcp` 2.3 API differs from the 1.x examples AI assistants usually know; the installed package was read before any code was written |
 | **Look things up** | Dependency versions checked on PyPI; provider model lists fetched from the API |
@@ -92,6 +92,9 @@ them, are listed below because they shaped the guardrails.
 | Explainer 5 called HTTP transport "kept as an option"; three spec items weren't built | checking the design doc's claims against the code | listed as deviations in the design doc |
 | First explanation of a retrieval miss (W4A) was wrong ("it searches more than once") | checking the saved traces | corrected: it opens the section directly |
 | Started a branch on top of an unmerged PR | the owner noticed | standing rule: merge before branching |
+| The citation check it wrote removed good citations: ones shortened to the last heading, and ones containing a narrow no-break space (U+202F) | reading traces while working on groundedness (one answer had lost 14 citations) | both accepted, with tests |
+| Compared prompt versions with a one-call judge that flipped about 1 verdict in 5 when re-run | re-judging the same saved answers | three votes, median; earlier answers re-judged the same way |
+| Proposed a prompt rule (always check the PTO balance) that fixed Demo B but made the working-abroad workflow skip its compliance check | three runs, read per item | rule removed; Demo B's skipped call reported instead |
 
 ### Mistakes by the model inside the product
 
@@ -107,6 +110,7 @@ change:
 | Said 11 January 2027 was a Wednesday, and wrote "Saturday 7 January" (a Thursday) | weekdays computed on the server; a calendar in the system prompt |
 | Resolved "next Wednesday" wrongly in the pre-check's rewritten query | the rewrite leaves out dates; the compliance tool owns them |
 | Answered an ambiguous question instead of asking; never used the benefits tool; asked for things the tools could look up | prompt fixes found by the evaluation, re-run three times |
+| Added its own advice under "Recommended next steps", remarked on data it didn't need, counted days itself | a "Staying grounded" section in the system prompt; groundedness 82% → 93% |
 
 The provider was also changed twice for practical reasons: Groq's free tier was measured at about
 25 questions a day (too few for the evaluation), and free Nemotron took 43–58 s per demo
@@ -189,10 +193,18 @@ Entries written during the build, oldest first.
   bench, chunk-size comparison.
 - **Checked:** gold facts found in the indexed text, workflow gold from the real tools; the owner
   re-marked 5 judge verdicts (3 of 5 agreed; the judge was stricter in both disagreements).
-- **Decided by the owner:** leave S01's extra escalation; report groundedness below target as is.
+- **Decided by the owner:** leave S01's extra escalation; fix groundedness rather than report it
+  below target; drop the balance rule when it broke another workflow; report the final three
+  runs as they came out.
 
 ### Phase 8: docs (2026-12-16)
 - **What AI did:** design-and-evaluation.md, README, these notes.
 - **Caught while writing:** three spec items not built (numbered sources, Makefile, HTTP
   transport) and an explainer overstating one; an overstated reason for the groundedness score,
   corrected after reading the judge's verdicts.
+
+### Groundedness fix (2026-12-16)
+- **What AI did:** the three-vote judge with the agent's context, re-judging saved runs, the
+  "Staying grounded" prompt section, the two citation-check fixes, five sets of three runs, and re-judging three earlier runs.
+- **Checked:** each change by three runs against the same re-judged baseline (82%); the final
+  set run once and reported as is (93%, range 90–95). Model spend about $1.

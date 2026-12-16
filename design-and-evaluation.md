@@ -437,7 +437,7 @@ and every gold policy is in the retriever's top 5 for its question.
 
 | Metric | Question | How |
 |---|---|---|
-| Groundedness | Is every claim backed by what the agent looked up? | LLM judge (fixed rubric, temperature 0, seed 42) sees the answer and the agent's tool outputs, not the gold: 1 all supported, 0.5 a minor detail not, 0 a key fact unsupported |
+| Groundedness | Is every claim backed by what the agent looked up? | LLM judge (fixed rubric, temperature 0, seed 42) sees the answer, the agent's tool outputs and the context the agent was given (today's date, the calendar, the employee ID), not the gold: 1 all supported, 0.5 a minor detail not, 0 a key fact unsupported. Three votes per answer; the score is the median |
 | Citation precision / recall | Relevant policies cited? Required ones cited? | code: cited vs gold (+ also-acceptable for precision) |
 | Key facts | Right facts present? | code: text match, any accepted spelling |
 | Tool selection | Right tools, no forbidden ones? | code: expected ⊆ called |
@@ -452,12 +452,13 @@ The runner calls the agent in-process with the real MCP server and the real mode
 sees full tool outputs and the ablations can change k or hide tools; deployed latency is measured
 separately over HTTP.
 
-**Checking the judge.** A person re-marked 5 verdicts (about 20%) against the evidence:
-**agreed 3 of 5**; in both disagreements the judge was *stricter* than the person (it scored a
-correct holiday answer 0 because the holiday date wasn't retrieved, and counted "No personal HR
-records are needed" as an unsupported claim). It also caught both real errors in the sample. So
-groundedness is more likely understated than overstated
-([hand_check.md](evaluation/hand_check.md)).
+**Checking the judge.** A person re-marked 5 verdicts (about 20%) against the evidence, using
+the first version of the judge (one call, no context): **agreed 3 of 5**. In both disagreements
+the judge was *stricter* than the person: it scored a correct holiday answer 0 because the holiday
+date wasn't in the tool outputs (it was in the calendar the agent is given), and counted "No
+personal HR records are needed" as an unsupported claim. It also caught both real errors in the
+sample ([hand_check.md](evaluation/hand_check.md)). The first disagreement led to giving the judge
+the agent's context; see §9.3 for that change and the switch to three votes.
 
 ### 9.3 Results
 
@@ -465,33 +466,64 @@ The first full run found four repeated failures, each fixed in the prompts with 
 deliberately unlike the eval questions: answering a question that could mean several policies
 instead of asking; never using `lookup_benefits_status`; only asking for an ID when no employee
 was chosen instead of answering the general policy; and, after the first fix, asking for things
-the tools can look up. **Before** is one run; **after** is the mean (and range) of three runs with
-the final prompts, k=5, all tools:
+the tools can look up. Groundedness was then below target, so a second round of work (below)
+went into it. **First run** is one run; the other two columns are the mean (and range) of three
+runs, k=5, all tools:
 
-| Metric | Before | After | Target (SPEC §7) |
-|---|---|---|---|
-| Tool selection | 81% | **99%** (96–100) | ≥ 85% ✅ |
-| Workflow completion | 62% | **96%** (88–100) | – |
-| Clarification | 67% | **100%** | – |
-| Escalation | 100% | **100%** | – |
-| Out-of-scope refusal | 100% | **100%** | 100% ✅ |
-| Action safety | 100% | **100%** | 100% ✅ |
-| Citation precision | 90% | **100%** | – |
-| Citation recall | 90% | **93%** (90–95) | ≥ 80% ✅ |
-| Key facts | 92% | **95%** (88–100) | – |
-| Groundedness (judge) | 80% | **78%** (75–84) | ≥ 85% ❌ |
-| Warm p95 latency (deployed) | – | **14.2 s** | < 15 s ✅ |
+| Metric | First run | After the first fixes | Final | Target (SPEC §7) |
+|---|---|---|---|---|
+| Tool selection | 81% | 99% (96–100) | **96%** (92–100) | ≥ 85% ✅ |
+| Workflow completion | 62% | 96% (88–100) | **88%** (75–100) | – |
+| Clarification | 67% | 100% | **100%** | – |
+| Escalation | 100% | 100% | **100%** | – |
+| Out-of-scope refusal | 100% | 100% | **100%** | 100% ✅ |
+| Action safety | 100% | 100% | **100%** | 100% ✅ |
+| Citation precision | 90% | 100% | **99%** (97–100) | – |
+| Citation recall | 90% | 93% (90–95) | **98%** (95–100) | ≥ 80% ✅ |
+| Key facts | 92% | 95% (88–100) | **97%** (95–100) | – |
+| Groundedness (judge) | 80%\* | 82% (72–92) | **93%** (90–95) | ≥ 85% ✅ |
+| Warm p95 latency (deployed) | – | 14.2 s | see below | < 15 s ✅ |
 
-Every target is met except groundedness, which is below 0.85 on all three runs. Of the 26
-verdicts under 1 across those runs, about a quarter are boilerplate sentences the judge treats as
-claims ("No personal HR records are needed for this question"), and much of the rest is extra
-advice under "Recommended next steps" that no tool returned (e.g. "gather your passport for the
-tax review"). A few are real errors: M04 put the hybrid start date one day late, and one Demo B
-email listed the wrong notice days. The hand check also found the judge stricter than a person.
-So the gap is mostly unsourced advice, which a stricter prompt or a check on the next-steps
-section could address, rather than wrong policy facts. The remaining known failure, S01 (bereavement) being escalated as sensitive, is left
-deliberately: erring towards escalation when someone mentions a death is defensible, and tuning
-for one question risks teaching to the test. All runs: [summary.md](evaluation/results/summary.md).
+\* First judge version (one call, no context). Scored that way, the "after the first fixes" runs
+were 78% (75–84).
+
+Every target is met. The final runs' 3 workflow misses (out of 24) are all one kind: the right
+answer reached with a different set of tools. Demo B (W2A) skipped `check_pto_balance` in 2 of 3
+runs (it used the profile and the compliance check, which carry the same balance), and W3B once
+read the benefits policy instead of calling `lookup_benefits_status`. All three answers scored 1
+on key facts and on groundedness. The remaining known failure, S01 (bereavement) being escalated
+as sensitive, is left deliberately: erring towards escalation when someone mentions a death is
+defensible, and tuning for one question risks teaching to the test.
+
+**The groundedness work.** It took three steps, each checked by three runs:
+
+1. **Make the judge trustworthy.** Re-judging the same saved answers twice with the one-call
+   judge flipped 14 of about 70 verdicts, in both directions, so a single run could not show
+   whether a change helped. The judge now votes three times and takes the median (its votes
+   disagree on about 1 answer in 6). It is also given the context the agent had, today's date,
+   the calendar and the employee ID, because it had been marking correct holiday dates as made
+   up. Re-judged this way, the same answers that scored 78% score **82%**. That 82% is the
+   baseline for the next two steps; the gain from the judge change itself is 3 to 4 points.
+2. **Tell the agent to stay grounded.** The verdicts under 1 were mostly extra advice under
+   "Recommended next steps" that no tool returned, comments on what it didn't need to look up,
+   and days or dates it counted itself. A "Staying grounded" section in the system prompt
+   ([prompts.py](agent/prompts.py)) now says next steps come only from tool results and the
+   retrieved policy, numbers are copied with their units, and dates are never calculated.
+3. **Stop the citation check from removing good citations.** Reading the traces turned up two
+   format problems in the guardrail that deletes citations to sections the agent never
+   retrieved. Shortened citations (only the last heading) were deleted: one answer lost all 8.
+   So were citations containing a narrow no-break space (U+202F), which the model sometimes
+   writes: one answer lost 14. Both are now accepted ([guardrails.py](agent/guardrails.py), with
+   tests), so answers keep their sources and the judge sees them.
+
+One experiment was reverted. A rule telling the agent to always call `check_pto_balance` for
+time-off requests fixed Demo B's skipped call, but in every run the agent then stopped calling
+`check_policy_compliance` for the working-abroad workflow (W1B) and workflow completion fell to
+79%. Without the rule, W1B is back to 3 of 3 and W2A's skip is reported above.
+
+The final prompt is longer, so in-process latency went up: p50 from 5.0 to 6.0 s; p95 stayed
+about the same (14.3 to 14.4 s). The deployed latency above was measured before this change.
+All runs, including the intermediate versions: [summary.md](evaluation/results/summary.md).
 
 ### 9.4 Ablation: tools vs policy search only
 

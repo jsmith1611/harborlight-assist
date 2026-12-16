@@ -1,8 +1,13 @@
 """The evaluation's scoring functions, on hand-made records (no LLM)."""
 
+import json
+from datetime import date
+
 import pytest
 
-from evaluation.judge import evidence_text, parse_verdict
+from agent.llm import LlmReply
+from evaluation import run_eval
+from evaluation.judge import context_text, evidence_text, judge, parse_verdict
 from evaluation.metrics import (
     behavior,
     citation_scores,
@@ -155,6 +160,57 @@ def test_judge_verdict_parsing():
 def test_judge_evidence_skips_failed_calls():
     text = evidence_text([{"name": "a", "content": {"x": 1}}, {"name": "b", "content": None}])
     assert text == '## a\n{"x":1}'
+
+
+class _JudgeLlm:
+    def __init__(self, *replies):
+        self.messages = None
+        self.replies = list(replies) or ['{"score": 1, "unsupported": []}'] * 3
+
+    async def complete(self, messages, tools):
+        self.messages = messages
+        return LlmReply(content=self.replies.pop(0))
+
+
+async def test_the_judge_sees_the_date_calendar_and_employee_the_agent_was_given():
+    llm = _JudgeLlm()
+    verdict = await judge(
+        "q", "a", [{"name": "x", "content": {}}], llm, today=date(2027, 1, 6), employee_id="E1007"
+    )
+    assert verdict == {"score": 1.0, "unsupported": [], "votes": [1.0, 1.0, 1.0], "error": None}
+    sent = llm.messages[1]["content"]
+    assert "Today is Wednesday 6 January 2027 (2027-01-06)" in sent
+    assert "employee ID is E1007" in sent
+    assert "Thu 7 Jan" in sent  # the calendar, so weekdays can be checked
+    assert sent.index("# Context") < sent.index("# Evidence")
+    assert "not given" in context_text(date(2027, 1, 6), None)
+
+
+async def test_the_judge_takes_the_median_of_three_votes():
+    llm = _JudgeLlm(
+        '{"score": 0, "unsupported": ["a claim the evidence states"]}',
+        '{"score": 1, "unsupported": []}',
+        '{"score": 0.5, "unsupported": ["a minor detail"]}',
+    )
+    verdict = await judge("q", "a", [], llm, today=date(2027, 1, 6), employee_id=None)
+    assert verdict["score"] == 0.5 and verdict["votes"] == [0.0, 1.0, 0.5]
+    assert verdict["unsupported"] == ["a minor detail"]  # from the vote that gave the median
+
+
+async def test_an_unreadable_vote_is_left_out_and_reported():
+    llm = _JudgeLlm(
+        '{"score": 1, "unsupported": []}', "not json", '{"score": 0.5, "unsupported": []}'
+    )
+    verdict = await judge("q", "a", [], llm, today=date(2027, 1, 6), employee_id=None)
+    assert verdict["score"] == 0.5  # median_low of [1, 0.5]: the lower, so it stays on the rubric
+    assert verdict["votes"] == [1.0, 0.5] and verdict["error"].startswith("unreadable")
+
+
+def test_the_summary_skips_files_that_are_not_agent_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_eval, "RESULTS", tmp_path)
+    (tmp_path / "k5-all-x.json").write_text(json.dumps({"name": "k5-all-x", "items": []}))
+    (tmp_path / "retrieval_ablation.json").write_text(json.dumps({"configs": {}}))
+    assert [p.name for p in run_eval.eval_runs()] == ["k5-all-x.json"]
 
 
 class _Tool:

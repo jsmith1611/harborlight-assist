@@ -14,7 +14,11 @@ turn: a search result, a retrieved section, a compliance rule or a `policy_refs`
 citation that doesn't is removed and reported in the trace, and counted by the evaluation
 (citation accuracy). Citing a parent or child of a returned section is accepted: having read
 "Accrual › Carryover", citing "Accrual" is fair. Format slips are repaired first; gpt-oss writes
-citations as 【[POL-PTO-001 §Accrual]】.
+citations as 【[POL-PTO-001 §Accrual]】, and sometimes shortens the section to its last heading
+(`[POL-PTO-001 §Notice and approval]` for "Requesting PTO › Notice and approval"), or writes
+no-break spaces around the `›`, which become ordinary spaces. A shortened
+section that matches exactly one returned section of that policy is expanded to the full path,
+as get_policy_section accepts it; if it matches several, it is ambiguous and removed.
 
 **Contact details.** Every phone number and email address in an answer must appear in a tool
 result (or the system prompt). Seen live: in a harassment case the model gave the Ethics Line
@@ -45,6 +49,10 @@ TOOL_NAME_IN_BRACKETS = re.compile(r"[ \t]?\[[a-z]+(?:_[a-z]+)+\b[^\]]*\](?!\()"
 # Models sometimes write the IDs with look-alike hyphens: POL‑SEC‑005 (U+2011).
 POLICY_ID_HYPHENS = re.compile(r"POL[‐-―−]([A-Z]{3})[‐-―−](\d{3})")
 SEPARATOR = " › "
+# Inside a citation, a no-break or narrow no-break space (seen live: "Work\u202f›\u202fWho") is an
+# ordinary space, or a valid citation fails to match its section and is removed.
+CITATION_SPAN = re.compile(r"\[POL-[^\]]*\]")
+ODD_SPACES = re.compile(r"[\u00a0\u2007\u2009\u202f]")
 
 
 def check_employee_scope(arguments: dict[str, Any], employee_id: str | None) -> str | None:
@@ -97,6 +105,7 @@ class CitationCheck:
 def check_citations(answer: str, supported: set[tuple[str, str]]) -> CitationCheck:
     """Repair the citation format, then remove citations no tool result supports."""
     text = POLICY_ID_HYPHENS.sub(r"POL-\1-\2", answer)
+    text = CITATION_SPAN.sub(lambda m: ODD_SPACES.sub(" ", m.group()), text)
     text = FANCY_WITH_CITATION.sub(r" [\1]", text)
     check = CitationCheck(answer="")
     for pattern in (FANCY_OTHER, TOOL_NAME_IN_BRACKETS):
@@ -108,6 +117,11 @@ def check_citations(answer: str, supported: set[tuple[str, str]]) -> CitationChe
         if _is_supported(doc_id, section, supported):
             check.kept.append(match.group().strip())
             return match.group()
+        full = _expand_short(doc_id, section, supported)
+        if full is not None:
+            citation = f"[{doc_id} §{full}]"
+            check.kept.append(citation)
+            return match.group()[: match.start(1) - match.start() - 1] + citation
         check.removed.append(match.group().strip())
         return ""
 
@@ -125,6 +139,19 @@ def _is_supported(doc_id: str, section: str, supported: set[tuple[str, str]]) ->
         if path[:shorter] == known[:shorter]:  # same section, or a parent or child of it
             return True
     return False
+
+
+def _expand_short(doc_id: str, section: str, supported: set[tuple[str, str]]) -> str | None:
+    """The one returned section of `doc_id` whose path ends with `section` (case ignored), e.g.
+    "Notice and approval" → "Requesting PTO › Notice and approval"; None if none or several."""
+    tail = [part.casefold() for part in section.split(SEPARATOR)]
+    matches = {
+        known
+        for known_doc, known in supported
+        if known_doc == doc_id
+        and [part.casefold() for part in known.split(SEPARATOR)][-len(tail) :] == tail
+    }
+    return matches.pop() if len(matches) == 1 else None
 
 
 _SEP = r"[\s.\-\u2010-\u2015]"  # space, dot, hyphen or a look-alike hyphen
