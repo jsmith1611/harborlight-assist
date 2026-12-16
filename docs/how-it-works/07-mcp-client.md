@@ -92,5 +92,5 @@ After the test run, no server processes are left behind (checked).
 - **What if the server crashes during the demo?** The next call reconnects (about 4 s) and
   retries. The user sees a slower answer, not an error. `/health` shows `connects: 2`.
 - **Why not HTTP between the app and server?** One process tree on one Render service, no port
-  and no auth to manage. The client is written so an HTTP transport could replace stdio
-  (`MCP_TRANSPORT=http`, R-7.2).
+  and no auth to manage. An HTTP transport (`MCP_TRANSPORT=http`, R-7.2) is not built: adding it
+  would mean a second way to start the server and a change to how this client connects.
