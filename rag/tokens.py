@@ -30,6 +30,11 @@ def _tokenizer() -> Tokenizer:
     return tok
 
 
+def token_spans(text: str) -> list[tuple[int, int]]:
+    """Character (start, end) of each model token in `text`, for cutting text at token borders."""
+    return list(_tokenizer().encode(text, add_special_tokens=False).offsets)
+
+
 def count_tokens(text: str) -> int:
     """Number of model tokens in `text`, not counting the [CLS]/[SEP] markers."""
     return len(_tokenizer().encode(text, add_special_tokens=False).ids)

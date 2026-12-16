@@ -2,10 +2,16 @@
 
 import pytest
 
-from rag.chunker import DEFAULT_MAX_TOKENS, chunk_corpus, chunk_document, windows
+from rag.chunker import (
+    DEFAULT_MAX_TOKENS,
+    chunk_corpus,
+    chunk_document,
+    chunk_document_fixed,
+    windows,
+)
 from rag.models import Document, Section
 from rag.parsers import parse_corpus
-from rag.tokens import count_tokens
+from rag.tokens import count_tokens, token_spans
 
 
 def words(text: str) -> int:
@@ -115,3 +121,25 @@ def test_sizes_over_the_model_limit_are_rejected():
         chunk_document(doc, max_tokens=600)  # bge-small reads at most 512 tokens
     with pytest.raises(ValueError):
         chunk_document(doc, max_tokens=100, overlap=100)
+
+
+# --- Heading-blind baseline (chunk-size comparison only) -----------------------------------
+def test_fixed_baseline_cuts_exact_windows_with_overlap(docs):
+    doc = next(d for d in docs if d.doc_id == "POL-PTO-001")
+    fixed = chunk_document_fixed(doc, max_tokens=120, overlap=20)
+    assert len(fixed) > 3
+    assert all(c.token_count == 120 for c in fixed[:-1])  # only the last window is shorter
+    assert all(c.embed_text == c.text for c in fixed)  # no context header
+    for before, after in zip(fixed, fixed[1:], strict=False):
+        spans = token_spans(before.text)
+        tail = before.text[spans[-20][0] :]
+        assert after.text.startswith(tail)  # the last 20 tokens repeat
+
+
+def test_fixed_baseline_crosses_sections_and_ids_are_stable(docs):
+    fixed = chunk_corpus(docs, "fixed")
+    ids = [c.chunk_id for c in fixed]
+    assert len(ids) == len(set(ids)) and ids == [c.chunk_id for c in chunk_corpus(docs, "fixed")]
+    sections = {(d.doc_id, s.name): s.text for d in docs for s in d.sections}
+    assert any(c.text.strip() not in sections[(c.doc_id, c.section)] for c in fixed)
+    assert all((c.doc_id, c.section) in sections for c in fixed)  # still citable
