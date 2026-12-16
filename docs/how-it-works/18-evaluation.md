@@ -223,19 +223,21 @@ Measured by `scripts/latency_bench.py` against the live Render app: 15 represent
 warm, then cold starts after the free plan has put the service to sleep. Results:
 [`evaluation/latency/latency.md`](../../evaluation/latency/latency.md).
 
-| Warm (15 questions, 15 Dec) | p50 | p95 |
+| Warm (15 questions, 16 Dec, final version) | p50 | p95 |
 |---|---|---|
-| What the user waits for | 8.4 s | 14.2 s |
-| Agent time on the server | 8.1 s | 14.1 s |
+| What the user waits for | 7.6 s | 14.3 s |
+| Agent time on the server | 7.5 s | 14.2 s |
 
 Almost all of the wait is the LLM: the network adds about 0.1 s. Questions that need more tools
-take longer (one search: 3–12 s; full workflows with four or five tools: 9–14 s); the
-out-of-scope refusal, which calls no tools, takes 0.8 s. With 15 questions, p95 is the slowest one.
+take longer (one search: 4–9 s; workflows with three to six tools: 7–14 s); the clarifying
+question and the out-of-scope refusal, which call no tools, take 1–2 s. With 15 questions, p95 is
+the slowest one. The run on 15 December, before the groundedness prompt changes, measured p50
+8.4 s and p95 14.2 s: the longer prompt made no difference beyond run-to-run variation.
 
-**Cold start.** After 20 minutes idle the first `/health` took 47.3 s (container, app and MCP
-server start), the first question 9.9 s and the same question again 4.6 s. Only one cold run was
-recorded (the second was stopped part way), so the 51.3 s measured by hand in
-[`deployed.md`](../../deployed.md) is a second sample: expect about 50 s.
+**Cold start.** After 20 minutes idle the first `/health` took 52.2 s (container, app and MCP
+server start), the first question 8.4 s and the same question again 3.7 s. With the 47.3 s from
+the 15 December run and the 51.3 s measured by hand in [`deployed.md`](../../deployed.md), that
+is three samples: expect about 50 s.
 
 ## Limits
 

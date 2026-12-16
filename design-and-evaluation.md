@@ -315,8 +315,8 @@ project folder so the build's download is reused at run time. The API key is a R
 
 **Memory:** 512 MB limit; peak about 450 MB (reported by `/health` from the container's cgroup,
 app and MCP server together). **Cold start:** the free plan sleeps after ~15 minutes idle; waking
-takes about 50 s (47.3 s and 51.3 s measured), then the first question loads the embedding model
-(~10 s). The demo opens `/health` first.
+takes about 50 s (47.3 s, 51.3 s and 52.2 s measured), then the first question loads the
+embedding model (8–10 s). The demo opens `/health` first.
 
 **GitHub Actions** ([ci.yml](.github/workflows/ci.yml)), on every push and pull request:
 
@@ -482,7 +482,7 @@ runs, k=5, all tools:
 | Citation recall | 90% | 93% (90–95) | **98%** (95–100) | ≥ 80% ✅ |
 | Key facts | 92% | 95% (88–100) | **97%** (95–100) | – |
 | Groundedness (judge) | 80%\* | 82% (72–92) | **93%** (90–95) | ≥ 85% ✅ |
-| Warm p95 latency (deployed) | – | 14.2 s | see below | < 15 s ✅ |
+| Warm p95 latency (deployed) | – | 14.2 s | **14.3 s** | < 15 s ✅ |
 
 \* First judge version (one call, no context). Scored that way, the "after the first fixes" runs
 were 78% (75–84).
@@ -522,7 +522,9 @@ time-off requests fixed Demo B's skipped call, but in every run the agent then s
 79%. Without the rule, W1B is back to 3 of 3 and W2A's skip is reported above.
 
 The final prompt is longer, so in-process latency went up: p50 from 5.0 to 6.0 s; p95 stayed
-about the same (14.3 to 14.4 s). The deployed latency above was measured before this change.
+about the same (14.3 to 14.4 s). On the deployed app the final version measured p50 7.6 s and p95
+14.3 s, against 8.4 s and 14.2 s before (§9.7), so the extra second is within run-to-run
+variation there.
 All runs, including the intermediate versions: [summary.md](evaluation/results/summary.md).
 
 ### 9.4 Ablation: tools vs policy search only
@@ -584,14 +586,16 @@ time, against the live Render service ([latency.md](evaluation/latency/latency.m
 
 | | p50 | p95 |
 |---|---|---|
-| Warm: what the user waits for | 8.4 s | 14.2 s |
-| Warm: agent time on the server | 8.1 s | 14.1 s |
-| Cold: first `/health` after 20 min idle | 47.3 s | |
-| Cold: first question after waking | 9.9 s (4.6 s repeated) | |
+| Warm: what the user waits for | 7.6 s | 14.3 s |
+| Warm: agent time on the server | 7.5 s | 14.2 s |
+| Cold: first `/health` after 20 min idle | 52.2 s | |
+| Cold: first question after waking | 8.4 s (3.7 s repeated) | |
 
-Almost all of the wait is the LLM (the network adds ~0.1 s). One-search questions take 3–12 s,
-full workflows with four or five tools 9–14 s, and the out-of-scope refusal, with no tools,
-0.8 s.
+Measured 16 December on `15bdb2b`, the final version. Almost all of the wait is the LLM (the
+network adds ~0.1 s). One-search questions take 4–9 s, workflows with three to six tools 7–14 s,
+and the clarifying question and out-of-scope refusal, with no tools, 1–2 s. The earlier run, on
+the prompt before the groundedness work (15 December, `7210b8c`), measured p50 8.4 s, p95 14.2 s
+and a 47.3 s cold start: the warm figures are within about a second of each other.
 
 ### 9.8 Limits of the evaluation
 

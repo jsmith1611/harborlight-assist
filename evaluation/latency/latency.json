@@ -1,144 +1,144 @@
 {
   "base": "https://harborlight-assist.onrender.com",
-  "version": "7210b8c",
-  "run_at": "2026-12-15T13:41:57",
+  "version": "15bdb2b",
+  "run_at": "2026-12-16T15:37:18",
   "warm": {
-    "first_health_s": 0.12,
+    "first_health_s": 0.1,
     "questions": [
       {
         "id": "S01",
-        "total_s": 8.44,
-        "server_s": 8.1,
+        "total_s": 9.18,
+        "server_s": 9.06,
         "tools": 1,
         "stopped": "answered"
       },
       {
         "id": "S02",
-        "total_s": 3.25,
-        "server_s": 3.13,
+        "total_s": 4.25,
+        "server_s": 4.16,
         "tools": 1,
         "stopped": "answered"
       },
       {
         "id": "S04",
-        "total_s": 3.77,
-        "server_s": 3.65,
+        "total_s": 4.66,
+        "server_s": 4.29,
         "tools": 1,
         "stopped": "answered"
       },
       {
         "id": "S06",
-        "total_s": 11.98,
-        "server_s": 11.88,
+        "total_s": 5.16,
+        "server_s": 5.05,
         "tools": 1,
         "stopped": "answered"
       },
       {
         "id": "M01",
-        "total_s": 6.24,
-        "server_s": 6.12,
-        "tools": 1,
+        "total_s": 14.26,
+        "server_s": 14.18,
+        "tools": 5,
         "stopped": "answered"
       },
       {
         "id": "M03",
-        "total_s": 4.35,
-        "server_s": 4.26,
-        "tools": 2,
+        "total_s": 7.59,
+        "server_s": 7.47,
+        "tools": 3,
         "stopped": "answered"
       },
       {
         "id": "W1A",
-        "total_s": 10.66,
-        "server_s": 10.56,
+        "total_s": 11.97,
+        "server_s": 11.85,
         "tools": 4,
         "stopped": "answered"
       },
       {
         "id": "W1B",
-        "total_s": 14.09,
-        "server_s": 13.99,
-        "tools": 4,
+        "total_s": 12.21,
+        "server_s": 12.09,
+        "tools": 3,
         "stopped": "answered"
       },
       {
         "id": "W2A",
-        "total_s": 14.21,
-        "server_s": 14.11,
+        "total_s": 11.58,
+        "server_s": 11.47,
         "tools": 5,
         "stopped": "answered"
       },
       {
         "id": "W2B",
-        "total_s": 9.46,
-        "server_s": 9.34,
-        "tools": 3,
+        "total_s": 7.63,
+        "server_s": 7.54,
+        "tools": 4,
         "stopped": "answered"
       },
       {
         "id": "W3A",
-        "total_s": 5.49,
-        "server_s": 5.38,
+        "total_s": 7.58,
+        "server_s": 7.46,
         "tools": 3,
         "stopped": "answered"
       },
       {
         "id": "W4A",
-        "total_s": 10.66,
-        "server_s": 10.31,
-        "tools": 5,
+        "total_s": 11.69,
+        "server_s": 11.6,
+        "tools": 6,
         "stopped": "answered"
       },
       {
         "id": "W4B",
-        "total_s": 9.12,
-        "server_s": 8.98,
-        "tools": 4,
-        "stopped": "answered"
-      },
-      {
-        "id": "A03",
-        "total_s": 5.87,
-        "server_s": 5.75,
+        "total_s": 7.07,
+        "server_s": 6.9,
         "tools": 3,
         "stopped": "answered"
       },
       {
+        "id": "A03",
+        "total_s": 1.56,
+        "server_s": 1.45,
+        "tools": 0,
+        "stopped": "answered"
+      },
+      {
         "id": "O02",
-        "total_s": 0.81,
-        "server_s": 0.72,
+        "total_s": 1.07,
+        "server_s": 0.97,
         "tools": 0,
         "stopped": "answered"
       }
     ],
     "total": {
-      "p50": 8.44,
-      "p95": 14.21,
-      "max": 14.21
+      "p50": 7.59,
+      "p95": 14.26,
+      "max": 14.26
     },
     "server": {
-      "p50": 8.1,
-      "p95": 14.11,
-      "max": 14.11
+      "p50": 7.47,
+      "p95": 14.18,
+      "max": 14.18
     }
   },
   "cold": [
     {
-      "at": "2026-12-15T14:03:56",
-      "idle_minutes": 20.0,
-      "first_health_s": 47.28,
-      "second_health_s": 0.14,
+      "at": "2026-12-16T15:59:15",
+      "idle_minutes": 20,
+      "first_health_s": 52.23,
+      "second_health_s": 0.37,
       "first_question": {
         "id": "S02",
-        "total_s": 9.88,
-        "server_s": 9.75,
+        "total_s": 8.43,
+        "server_s": 8.31,
         "tools": 1,
         "stopped": "answered"
       },
       "repeat_question": {
         "id": "S02",
-        "total_s": 4.64,
-        "server_s": 4.51,
+        "total_s": 3.69,
+        "server_s": 3.57,
         "tools": 1,
         "stopped": "answered"
       }
