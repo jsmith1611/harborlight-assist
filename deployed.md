@@ -25,8 +25,9 @@ The free plan stops the service after about 15 minutes without traffic. Measured
 
 So before a demo, open the health link and wait for `"status":"ok"`, then open the app.
 
-A second cold start, timed by `scripts/latency_bench.py` after 20 minutes idle, took 47.3 s to
-wake. Warm, the same script measured p50 8.4 s and p95 14.2 s over 15 questions: see
+Two more cold starts, timed by `scripts/latency_bench.py` after 20 minutes idle, took 47.3 s
+(15 December) and 52.2 s (16 December) to wake. Warm, the latest run of the same script measured
+p50 7.6 s and p95 14.3 s over 15 questions: see
 [`evaluation/latency/latency.md`](evaluation/latency/latency.md).
 
 ## Health check
@@ -71,8 +72,8 @@ python scripts/latency_bench.py                                  # warm p50/p95 
 Deployed version `e430065`, 15 December 2026. Times are end to end, from a client. After
 these checks, the evaluation led to prompt fixes in the agent (see
 [design-and-evaluation.md §9.3](design-and-evaluation.md#93-results)), so answers may now be
-worded differently. The current warm latency, measured after those fixes on `7210b8c`, is in
-[`evaluation/latency/latency.md`](evaluation/latency/latency.md): p50 8.4 s, p95 14.2 s.
+worded differently. The current warm latency, measured on `15bdb2b` with the final prompt, is
+in [`evaluation/latency/latency.md`](evaluation/latency/latency.md): p50 7.6 s, p95 14.3 s.
 
 | Check | Result |
 |---|---|

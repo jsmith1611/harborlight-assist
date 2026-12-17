@@ -9,7 +9,7 @@ summary sections at the top were written at the end from that log, the commit hi
 
 | Tool | Used for |
 |---|---|
-| **Claude Code** (VS Code extension; Claude Opus 5.5) | Reviewing the spec and plan, writing code, tests and docs, running commands, live checks against the real model and the deployed app, evaluation runs, git and GitHub (branches, PRs, CI checks). All 53 non-merge commits carry a `Co-Authored-By: Claude` line |
+| **Claude Code** (VS Code extension; Claude Opus 5.5) | Reviewing the spec and plan, writing code, tests and docs, running commands, live checks against the real model and the deployed app, evaluation runs, git and GitHub (branches, PRs, CI checks). Every non-merge commit carries a `Co-Authored-By: Claude` line |
 | **Claude Code memory and instructions** | Standing rules applied in every session: check the current branch before every commit, calculate WCAG contrast rather than judge it by eye, merge the open PR before starting another branch |
 
 The AI models *inside the product* are a separate matter, covered in

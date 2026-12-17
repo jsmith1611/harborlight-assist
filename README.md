@@ -192,9 +192,7 @@ Results go to `evaluation/results/` (`summary.md` is rebuilt after each run). He
 
 | Tool selection | Workflows completed | Citation precision / recall | Key facts | Refusal · escalation · action safety | Groundedness (LLM judge) | Deployed latency, warm p50 / p95 |
 |---|---|---|---|---|---|---|
-| 96% | 88% | 99% / 98% | 97% | 100% each | 93% | 8.4 s / 14.2 s\* |
-
-\* Measured before the final prompt change, which added about 1 s to the in-process p50.
+| 96% | 88% | 99% / 98% | 97% | 100% each | 93% | 7.6 s / 14.3 s |
 
 Groundedness rose from 78% to 93% after the judge was made more reliable, the prompt was told to
 stay grounded, and two citation-format bugs were fixed
