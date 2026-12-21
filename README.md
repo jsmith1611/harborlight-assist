@@ -45,6 +45,11 @@ from VS Code's REST Client. The API is documented at
 
 ## How it works
 
+![System map: the chat page, FastAPI, the agent, the LLM, the MCP server and its data](docs/system-map.svg)
+
+The dashed yellow route is the only way a ticket gets created. It starts with the user clicking
+**Confirm** and never passes through the LLM. The same system in text:
+
 ```
 Browser / API ──HTTP──▶ FastAPI app ──▶ Agent orchestrator ──HTTPS──▶ LLM (gpt-oss-120b via OpenRouter)
                          (app/)          (agent/: pre-check, tool loop, guardrails, trace)
