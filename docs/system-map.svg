@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 985" width="960" height="985" role="img" aria-label="A question goes from the chat page to FastAPI, then the pre-check and agent loop, which call the LLM and use tools on the MCP server. The server reads the policy index and HR data. The answer is checked before returning. Ticket creation follows a separate route from the Confirm button.">
+<style>
+svg{font-family:'Red Hat Text','Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif}
+text{font-size:13px;fill:#d5dcf5}
+.t{font-size:15.5px;font-weight:600}
+.zone{fill:#142150;stroke:#7f90d8;stroke-width:1.5}
+.zt{font-weight:600;fill:#fff;font-size:14px}
+.app{fill:#3b4fd8;stroke:#a5b2ff}.mcp{fill:#4fc1c6}.data{fill:#f7e463}.ext{fill:#e8452c}.page{fill:#fff}
+.w text{fill:#fff}.k text{fill:#0b1433}
+.a{stroke:#d5dcf5;stroke-width:1.8;fill:none;marker-end:url(#h)}
+.c{stroke:#f7e463;stroke-width:2.6;fill:none;stroke-dasharray:7 5;marker-end:url(#hy)}
+.y{fill:#f7e463;font-weight:600}
+.m{text-anchor:middle}.e{text-anchor:end}
+</style>
+<rect width="960" height="985" fill="#0b1433"/>
+<defs>
+<marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d5dcf5"/></marker>
+<marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f7e463"/></marker>
+</defs>
+<rect class="zone" x="270" y="150" width="670" height="455" rx="10"/>
+<text class="zt m" x="500" y="175">App process (Python, on Render)</text>
+<rect class="zone" x="270" y="680" width="670" height="150" rx="10"/>
+<text class="zt" x="290" y="705">MCP server (child process, 8 tools)</text>
+
+<g class="k m"><rect class="page" x="290" y="30" width="630" height="64" rx="6"/><text class="t" x="605" y="57">Chat page in the browser</text><text x="605" y="78">question, answer, sources, trace, Confirm button</text></g>
+<path class="a" d="M370 94V193"/><text x="380" y="125">POST /chat</text>
+<path class="a" d="M635 195V96"/><text x="645" y="125">answer, sources, trace</text>
+<path class="c" d="M840 94V193"/><text class="y" x="850" y="125">Confirm</text>
+
+<g class="w m"><rect class="app" x="290" y="195" width="630" height="60" rx="6"/><text class="t" x="605" y="221">FastAPI</text><text x="605" y="241">web API, sessions, health check</text></g>
+<g class="k m"><rect class="data" x="20" y="195" width="150" height="60" rx="6"/><text class="t" x="95" y="221">Trace log</text><text x="95" y="241">traces.jsonl</text></g>
+<path class="a" d="M290 225H172"/><text class="m" x="220" y="216">every turn</text>
+
+<path class="a" d="M370 255V298"/><text x="380" y="282">question</text>
+<g class="w m"><rect class="app" x="290" y="300" width="220" height="60" rx="6"/><text class="t" x="400" y="326">Pre-check</text><text x="400" y="346">refuse, clarify or continue</text></g>
+<path class="a" d="M400 360V408"/><text x="410" y="389">in scope</text>
+<g class="w m"><rect class="app" x="290" y="410" width="220" height="80" rx="6"/><text class="t" x="400" y="441">Agent loop</text><text x="400" y="463">up to 8 tool calls</text></g>
+<g class="w m"><rect class="app" x="550" y="300" width="170" height="60" rx="6"/><text class="t" x="635" y="326">Answer checks</text><text x="635" y="346">citations, contacts</text></g>
+<path class="a" d="M510 428H635V362"/><text x="645" y="393">draft answer</text>
+<path class="a" d="M635 300V257"/><text x="645" y="282">checked answer</text>
+<g class="w m"><rect class="app" x="760" y="410" width="160" height="80" rx="6"/><text class="t" x="840" y="441">Pending ticket</text><text x="840" y="463">waits up to 10 min</text></g>
+<path class="a" d="M510 468H758"/><text class="m" x="640" y="460">ticket preview + token</text>
+<path class="c" d="M840 255V408"/>
+
+<g class="k m"><rect class="ext" x="20" y="300" width="150" height="190" rx="6"/><text class="t" x="95" y="378">LLM</text><text x="95" y="400">gpt-oss-120b</text><text x="95" y="419">via OpenRouter</text></g>
+<path class="a" d="M290 320H172"/><text class="m" x="220" y="311">classify</text>
+<path class="a" d="M170 342H288"/><text class="m" x="220" y="359">JSON</text>
+<path class="a" d="M290 435H172"/><text class="m" x="220" y="426">chat + tools</text>
+<path class="a" d="M170 463H288"/><text class="m" x="220" y="481">calls or text</text>
+
+<path class="a" d="M350 490V528"/><text x="360" y="514">tool call</text>
+<path class="a" d="M450 530V492"/><text x="460" y="514">result</text>
+<path class="c" d="M840 490V528"/><text class="y e" x="828" y="514">confirm + token</text>
+<g class="w m"><rect class="app" x="290" y="530" width="630" height="56" rx="6"/><text class="t" x="605" y="555">MCP client</text><text x="605" y="574">finds tools, calls them, reconnects</text></g>
+<path class="a" d="M570 586V678"/><path class="a" d="M640 680V588"/><text x="652" y="647">MCP over stdio (JSON)</text>
+<path class="c" d="M840 586V718"/>
+
+<g class="k m">
+<rect class="mcp" x="290" y="720" width="144" height="90" rx="6"/><text class="t" x="362" y="753">Policy tools</text><text x="362" y="774">search, read</text><text x="362" y="791">(fastembed)</text>
+<rect class="mcp" x="452" y="720" width="144" height="90" rx="6"/><text class="t" x="524" y="753">Employee tools</text><text x="524" y="774">profile, PTO,</text><text x="524" y="791">benefits</text>
+<rect class="mcp" x="614" y="720" width="144" height="90" rx="6"/><text class="t" x="686" y="753">Compliance</text><text x="686" y="774">16 rules</text><text x="686" y="791">in code</text>
+<rect class="mcp" x="776" y="720" width="144" height="90" rx="6"/><text class="t" x="848" y="753">Action tools</text><text x="848" y="774">email draft,</text><text x="848" y="791">mock ticket</text>
+<rect class="data" x="290" y="900" width="144" height="64" rx="6"/><text class="t" x="362" y="928">Chroma index</text><text x="362" y="948">policy chunks</text>
+<rect class="data" x="452" y="900" width="306" height="64" rx="6"/><text class="t" x="605" y="928">Mock HR data</text><text x="605" y="948">employees, PTO, benefits, holidays</text>
+<rect class="data" x="776" y="900" width="144" height="64" rx="6"/><text class="t" x="848" y="928">Tickets</text><text x="848" y="948">tickets.json</text>
+<rect class="data" x="20" y="720" width="150" height="90" rx="6"/><text class="t" x="95" y="760">Policy files</text><text x="95" y="781">12 documents</text>
+<rect class="page" x="20" y="900" width="150" height="64" rx="6"/><text class="t" x="95" y="928">Ingest</text><text x="95" y="948">parse, chunk, embed</text>
+</g>
+<text class="zt" x="20" y="705">At deploy time</text>
+<path class="a" d="M95 810V898"/><text x="105" y="859">read</text>
+<path class="a" d="M170 932H288"/><text class="m" x="229" y="923">189 chunks</text>
+<path class="a" d="M362 810V898"/><text x="372" y="868">vector search</text>
+<path class="a" d="M524 810V898"/><text x="534" y="868">read</text>
+<path class="a" d="M686 810V898"/><text x="696" y="868">read</text>
+<path class="c" d="M848 810V898"/><text class="y" x="858" y="868">create</text>
+</svg>
